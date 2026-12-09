@@ -62,8 +62,8 @@ interface HorizontalSpan {
 function computeSafeRailEmbedOffset(
   postRotationY: number,
   dirFromPost: Vec2,
-  railWidth = DECK_CONSTANTS.POST_SIZE,
-  postSize = DECK_CONSTANTS.POST_SIZE
+  railWidth: number = DECK_CONSTANTS.POST_SIZE,
+  postSize: number = DECK_CONSTANTS.POST_SIZE
 ): number {
   const h = postSize / 2 - 0.02; // slight 0.02" margin against coplanar z-fighting
   const w = railWidth / 2;
@@ -184,7 +184,8 @@ export function buildRailingSystem(
         topY = railTopY + PROUD_POST_EXTENSION; // Proud 5" above top rail
         hasCap = true;
       }
-    } else if (post.kind === 'stair-top') {
+    } else if (post.kind === 'corner-stair') {
+      // Front octagonal corner posts P2 & P3 act as upper stair newels
       if (proudStairPosts) {
         topY = railTopY + PROUD_POST_EXTENSION;
         hasCap = true;
@@ -229,9 +230,9 @@ export function buildRailingSystem(
     }
   }
 
-  // 3. Define the 6 horizontal perimeter railing spans
+  // 3. Define the 4 horizontal perimeter railing spans (full front octagonal face P2->P3 is open stairs!)
   const MITER_22_5 = Math.PI / 8;
-  const MITER_NEG_45 = -Math.PI / 4;
+  const MITER_NEG_22_5 = -Math.PI / 8;
 
   const p0 = postById.get('wall-0')!;
   const p1 = postById.get('corner-1')!;
@@ -239,8 +240,6 @@ export function buildRailingSystem(
   const p3 = postById.get('corner-3')!;
   const p4 = postById.get('corner-4')!;
   const p5 = postById.get('wall-5')!;
-  const stairTopL = postById.get('stair-top-left')!;
-  const stairTopR = postById.get('stair-top-right')!;
   const stairBotL = postById.get('stair-bottom-left')!;
   const stairBotR = postById.get('stair-bottom-right')!;
 
@@ -264,33 +263,9 @@ export function buildRailingSystem(
       startPost: p1,
       endPost: p2,
       capStartMiter: MITER_22_5,
-      capEndMiter: MITER_22_5,
-      capButtStart: false,
-      capButtEnd: false,
-      isMainFacet: false,
-    },
-    {
-      name: 'Front Left',
-      start: p2.pos,
-      end: stairTopL.pos,
-      startPost: p2,
-      endPost: stairTopL,
-      capStartMiter: MITER_22_5,
-      capEndMiter: proudStairPosts ? 0 : MITER_NEG_45,
+      capEndMiter: proudStairPosts ? 0 : MITER_NEG_22_5,
       capButtStart: false,
       capButtEnd: proudStairPosts,
-      isMainFacet: false,
-    },
-    {
-      name: 'Front Right',
-      start: stairTopR.pos,
-      end: p3.pos,
-      startPost: stairTopR,
-      endPost: p3,
-      capStartMiter: proudStairPosts ? 0 : MITER_NEG_45,
-      capEndMiter: MITER_22_5,
-      capButtStart: proudStairPosts,
-      capButtEnd: false,
       isMainFacet: false,
     },
     {
@@ -299,9 +274,9 @@ export function buildRailingSystem(
       end: p4.pos,
       startPost: p3,
       endPost: p4,
-      capStartMiter: MITER_22_5,
+      capStartMiter: proudStairPosts ? 0 : MITER_NEG_22_5,
       capEndMiter: MITER_22_5,
-      capButtStart: false,
+      capButtStart: proudStairPosts,
       capButtEnd: false,
       isMainFacet: false,
     },
@@ -334,7 +309,7 @@ export function buildRailingSystem(
     balusterSpec,
     config.ovalOrientation
   );
-  // Balusters run from inside bottom rail (bottomRailY + 1.45) up to underside of top/sub rail (69.25)
+  // Balusters run from inside bottom rail (bottomRailY + 1.48) up to underside of top/sub rail
   const balusterBaseY = bottomRailY + 1.48;
   const balusterTopY = isContinuousCap ? subRailBottomY : moldedRailBottomY;
   const balusterHeight = balusterTopY - balusterBaseY; // ~28.27"
@@ -343,11 +318,11 @@ export function buildRailingSystem(
   );
 
   const allClearSpans: number[] = [];
-  let mainFacetClearSpan = 68.5;
+  let mainFacetClearSpan = 56.0;
   const horizBalusterMatrices: THREE.Matrix4[] = [];
   const dummy = new THREE.Object3D();
 
-  // 4. Build horizontal rails & code-compliant balusters for all 6 perimeter spans
+  // 4. Build horizontal rails & code-compliant balusters for all 4 perimeter spans
   for (const span of spans) {
     const dx = span.end.x - span.start.x;
     const dz = span.end.z - span.start.z;
@@ -414,18 +389,27 @@ export function buildRailingSystem(
 
       // Option 2B: Continuous Over-the-Top Cap Rail with exact 22.5° miters centered over corner posts
       // At freestanding end posts (wall-0 and wall-5), extend cap flush to the post's outer back face
-      // (staying clear of the angled house bay window casing with zero attachment)
       const halfPost = POST_SIZE / 2;
       const isFreeEndStart = span.startPost.kind === 'wall';
       const isFreeEndEnd = span.endPost.kind === 'wall';
+      const buttStartOff = computeSafeRailEmbedOffset(
+        span.startPost.rotationY,
+        T,
+        Math.min(config.capWidth, POST_SIZE)
+      );
+      const buttEndOff = computeSafeRailEmbedOffset(
+        span.endPost.rotationY,
+        negT,
+        Math.min(config.capWidth, POST_SIZE)
+      );
 
       const capStart: Vec2 = span.capButtStart
-        ? { x: span.start.x + T.x * (halfPost - 0.05), z: span.start.z + T.z * (halfPost - 0.05) }
+        ? { x: span.start.x + T.x * buttStartOff, z: span.start.z + T.z * buttStartOff }
         : isFreeEndStart
           ? { x: span.start.x - T.x * halfPost, z: span.start.z - T.z * halfPost }
           : span.start;
       const capEnd: Vec2 = span.capButtEnd
-        ? { x: span.end.x - T.x * (halfPost - 0.05), z: span.end.z - T.z * (halfPost - 0.05) }
+        ? { x: span.end.x - T.x * buttEndOff, z: span.end.z - T.z * buttEndOff }
         : isFreeEndEnd
           ? { x: span.end.x + T.x * halfPost, z: span.end.z + T.z * halfPost }
           : span.end;
@@ -447,7 +431,7 @@ export function buildRailingSystem(
       capMesh.receiveShadow = true;
       group.add(capMesh);
 
-      // Add crisp miter joint seam line at octagonal corners & 45° stair returns
+      // Add crisp miter joint seam line at octagonal corners & stair continuous returns
       if (span.capEndMiter !== 0 && !span.capButtEnd) {
         const seam = createMiterSeamLine(
           capRailProfile,
@@ -506,16 +490,16 @@ export function buildRailingSystem(
     group.add(instancedHoriz);
   }
 
-  // 5. Build Left and Right Raked Stair Railings + Balusters
+  // 5. Build Left and Right Raked Stair Railings + Balusters directly from corner posts P2 and P3
   buildStairRailings(
     group,
     layout,
     config,
     mat,
     materials.seamAccent,
-    stairTopL,
+    p2,
     stairBotL,
-    stairTopR,
+    p3,
     stairBotR,
     {
       railTopY,
@@ -590,8 +574,9 @@ function buildStairRailings(
     { top: topR, bot: botR, isRight: true },
   ];
 
-  // Clear horizontal run between upper and lower stair newels
-  const clearHorizRun = botL.pos.z - topL.pos.z - POST_SIZE;
+  // Clear horizontal run between upper corner stair post and lower stair newel
+  const topExtentZ = getPostExtentAlongDirection(topL.rotationY, { x: 0, z: 1 }).centerHit;
+  const clearHorizRun = botL.pos.z - topL.pos.z - topExtentZ - halfPost;
   const stairSpacing = computeCodeCompliantSpacing(clearHorizRun, ctx.neckAlongRail);
   ctx.allClearSpans.push(clearHorizRun, clearHorizRun);
 
@@ -612,12 +597,13 @@ function buildStairRailings(
     const x = top.pos.x;
     const zTopPost = top.pos.z;
     const zBotPost = bot.pos.z;
-    const zStartRail = zTopPost + halfPost - 0.15;
+    const topEmbed = computeSafeRailEmbedOffset(top.rotationY, { x: 0, z: 1 });
+    const zStartRail = zTopPost + topEmbed;
     const zEndRail = zBotPost - halfPost + 0.15;
 
     const dropAt = (z: number) => Math.max(0, z - zTopPost) * ctx.stairSlope;
 
-    // Raked bottom rail (between upper and lower stair newels)
+    // Raked bottom rail (between upper corner stair post and lower stair newel)
     const botStart3 = new THREE.Vector3(x, ctx.bottomRailY - dropAt(zStartRail), zStartRail);
     const botEnd3 = new THREE.Vector3(x, ctx.bottomRailY - dropAt(zEndRail), zEndRail);
     const rakedBotGeo = ctx.trackGeo(
@@ -667,13 +653,11 @@ function buildStairRailings(
         rakedCapMesh.receiveShadow = true;
         group.add(rakedCapMesh);
       } else {
-        // Continuous Return: 45° mitered horizontal cap turn over the flush upper stair post,
-        // pitching smoothly into the raked continuous stair cap rail and landing on a clean
-        // horizontal return over the flush bottom stair post!
-        const zElbow = zTopPost + halfCap + 0.25;
-        const MITER_NEG_45 = -Math.PI / 4;
+        // Continuous Return: exact -22.5° mitered horizontal turn from diagonal wing onto stair axis
+        // centered over flush corner post P2/P3, pitching into the raked stair cap rail
+        const MITER_NEG_22_5 = -Math.PI / 8;
+        const zElbow = zTopPost + halfCap * Math.tan(Math.PI / 8) + 1.6;
 
-        // Horizontal mitered top return over the upper stair newel post
         const elbowGeo = ctx.trackGeo(
           isRight
             ? createMiteredProfileGeometry(
@@ -681,7 +665,7 @@ function buildStairRailings(
                 { x, z: zElbow },
                 { x, z: zTopPost },
                 0,
-                MITER_NEG_45,
+                MITER_NEG_22_5,
                 1 / 28,
                 ctx.capBottomY,
                 0.015
@@ -690,7 +674,7 @@ function buildStairRailings(
                 ctx.capRailProfile,
                 { x, z: zTopPost },
                 { x, z: zElbow },
-                MITER_NEG_45,
+                MITER_NEG_22_5,
                 0,
                 1 / 28,
                 ctx.capBottomY,
@@ -702,13 +686,13 @@ function buildStairRailings(
         elbowMesh.receiveShadow = true;
         group.add(elbowMesh);
 
-        // Hairline 45° miter seam over the upper stair newel post
+        // Hairline 22.5° miter seam over corner post P2/P3
         const seam = createMiterSeamLine(
           ctx.capRailProfile,
           { x, z: zTopPost },
           isRight ? { x: 0, z: -1 } : { x: 0, z: 1 },
           isRight ? { x: 1, z: 0 } : { x: -1, z: 0 },
-          MITER_NEG_45,
+          MITER_NEG_22_5,
           ctx.capBottomY,
           seamMat
         );
@@ -751,7 +735,7 @@ function buildStairRailings(
 
     // Stair balusters (local X runs along stair Z axis => rotateY(PI/2))
     for (const offset of stairSpacing.positions) {
-      const bz = zTopPost + halfPost + offset;
+      const bz = zTopPost + topExtentZ + offset;
       const by = ctx.bottomRailY - dropAt(bz) + stairBalBaseOffset - 0.4;
       stairDummy.position.set(x, by, bz);
       stairDummy.rotation.set(0, Math.PI / 2, 0);

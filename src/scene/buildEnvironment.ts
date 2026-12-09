@@ -312,8 +312,8 @@ function buildVerticalSkirting(
   layout: DeckGeometryData,
   materials: MaterialLibrary
 ): void {
-  const { DECK_Y, DECK_BOARD_THICKNESS, STAIR_CLEAR_WIDTH } = DECK_CONSTANTS;
-  const skirtTopY = DECK_Y - DECK_BOARD_THICKNESS - 0.1; // ~27.7"
+  const { DECK_Y, DECK_BOARD_THICKNESS } = DECK_CONSTANTS;
+  const skirtTopY = DECK_Y - DECK_BOARD_THICKNESS - 0.1;
   const skirtBotY = 0.75; // 3/4" clearance above grade
   const skirtH = skirtTopY - skirtBotY;
 
@@ -331,26 +331,11 @@ function buildVerticalSkirting(
     endMiter: number;
   }
 
-  const stairClearHalf = STAIR_CLEAR_WIDTH / 2 + 0.5;
-  const backFrontZ = backPoly[2].z;
-  const slatFrontZ = slatPoly[2].z;
-
+  // Stairs span the entire front octagonal face (P2->P3), so skirting wraps the 4 side/angled facets
   const backRuns: SkirtRun[] = [
     { start: backPoly[0], end: backPoly[1], startMiter: -Math.PI / 4, endMiter: Math.PI / 8 },
-    { start: backPoly[1], end: backPoly[2], startMiter: Math.PI / 8, endMiter: Math.PI / 8 },
-    {
-      start: backPoly[2],
-      end: { x: -stairClearHalf, z: backFrontZ },
-      startMiter: Math.PI / 8,
-      endMiter: 0,
-    },
-    {
-      start: { x: stairClearHalf, z: backFrontZ },
-      end: backPoly[3],
-      startMiter: 0,
-      endMiter: Math.PI / 8,
-    },
-    { start: backPoly[3], end: backPoly[4], startMiter: Math.PI / 8, endMiter: Math.PI / 8 },
+    { start: backPoly[1], end: backPoly[2], startMiter: Math.PI / 8, endMiter: 0 },
+    { start: backPoly[3], end: backPoly[4], startMiter: 0, endMiter: Math.PI / 8 },
     { start: backPoly[4], end: backPoly[5], startMiter: Math.PI / 8, endMiter: -Math.PI / 4 },
   ];
 
@@ -370,12 +355,10 @@ function buildVerticalSkirting(
     root.add(mesh);
   }
 
-  // Vertical 1x6 slats (5.5" wide x 0.75" thick, 6.0" O.C.) instanced along all 6 skirt runs
+  // Vertical 1x6 slats (5.5" wide x 0.75" thick, 6.0" O.C.) instanced along all 4 side/angled skirt runs
   const slatRuns: Array<{ start: Vec2; end: Vec2 }> = [
     { start: slatPoly[0], end: slatPoly[1] },
     { start: slatPoly[1], end: slatPoly[2] },
-    { start: slatPoly[2], end: { x: -stairClearHalf, z: slatFrontZ } },
-    { start: { x: stairClearHalf, z: slatFrontZ }, end: slatPoly[3] },
     { start: slatPoly[3], end: slatPoly[4] },
     { start: slatPoly[4], end: slatPoly[5] },
   ];
@@ -482,8 +465,8 @@ function buildSideBoxwoods(
     const normalX = side * Math.SQRT1_2;
     const normalZ = Math.SQRT1_2;
 
-    const diagTs = [0.22, 0.52, 0.78];
-    const diagScales = [0.92, 0.84, 0.70];
+    const diagTs = [0.18, 0.44, 0.66];
+    const diagScales = [0.92, 0.82, 0.68];
     for (let i = 0; i < diagTs.length; i++) {
       const t = diagTs[i];
       const sc = diagScales[i];
@@ -704,23 +687,23 @@ function buildStairs(
     root.add(sMesh);
   }
 
-  // Bluestone / Flagstone Landing Pad at foot of stairs
+  // Bluestone / Flagstone Landing Pad at foot of stairs (generously framing both bottom stair newels)
   const padW = stairWidth + 24;
-  const padD = 42;
+  const padD = 48;
   const padH = 1.6;
   const padGeo = new THREE.BoxGeometry(padW, padH, padD);
   const padMesh = new THREE.Mesh(padGeo, materials.bluestone);
-  padMesh.position.set(0, padH / 2 - 0.5, stairStartZ + totalRun + padD / 2 - 4);
+  padMesh.position.set(0, padH / 2 - 0.5, stairStartZ + totalRun + padD / 2 - 9);
   padMesh.receiveShadow = true;
   padMesh.castShadow = true;
   root.add(padMesh);
 }
 
 /**
- * Helper: places a large full-height architectural window with wide white casing, glass pane,
- * sill, and colonial grid muntins centered on a vertical wall segment from `pStart` to `pEnd`.
+ * Helper: places a full-height architectural Picture Window matching the French door height,
+ * casing, bottom kick-panel elevation, and colonial lite proportions (no double-hung meeting rail).
  */
-function addBayWindowOnFacet(
+function addBayPictureWindowOnFacet(
   root: THREE.Group,
   pStart: Vec2,
   pEnd: Vec2,
@@ -746,59 +729,54 @@ function addBayWindowOnFacet(
   winGroup.position.set(mx + nx * 0.4, baseY + winH / 2, mz + nz * 0.4);
   winGroup.rotation.y = rotY;
 
-  // Outer trim casing
+  // Outer trim casing matching the French patio door casing height & profile
   const casing = new THREE.Mesh(
-    new THREE.BoxGeometry(winW + 7.5, winH + 7.0, 2.2),
+    new THREE.BoxGeometry(winW + 8, winH + 6, 2.4),
     materials.houseTrim
   );
-  casing.position.z = 0.6;
+  casing.position.set(0, 2, 0.6);
   casing.castShadow = true;
   casing.receiveShadow = true;
   winGroup.add(casing);
 
-  // Projecting sill ledger
-  const sill = new THREE.Mesh(
-    new THREE.BoxGeometry(winW + 9.5, 2.6, 3.8),
-    materials.houseTrim
-  );
-  sill.position.set(0, -winH / 2 - 2.6, 1.4);
-  sill.castShadow = true;
-  winGroup.add(sill);
-
-  // Glass pane
+  // Full-height picture window glass pane
   const glass = new THREE.Mesh(
-    new THREE.BoxGeometry(winW - 2.5, winH - 2.5, 1.0),
+    new THREE.BoxGeometry(winW - 4, winH - 4, 1.0),
     materials.glass
   );
-  glass.position.z = 1.35;
+  glass.position.z = 1.45;
   winGroup.add(glass);
 
-  // Center horizontal meeting rail + vertical & horizontal colonial muntins
-  const meetRail = new THREE.Mesh(
-    new THREE.BoxGeometry(winW - 1, 2.4, 2.0),
+  // Matching 12" bottom sash/kick panel aligned dead-level with the French door kick rail
+  const kickH = 12;
+  const botKick = new THREE.Mesh(
+    new THREE.BoxGeometry(winW - 2, kickH, 2.2),
     materials.houseTrim
   );
-  meetRail.position.set(0, 2, 1.45);
-  winGroup.add(meetRail);
+  botKick.position.set(0, -winH / 2 + kickH / 2, 1.45);
+  winGroup.add(botKick);
 
-  const cols = winW > 42 ? 3 : 2;
+  // Matching vertical & horizontal colonial lite muntins (aligned dead-level with French door lites!)
+  const glassSpanH = winH - kickH - 4;
+  const glassBottomLocalY = -winH / 2 + kickH;
+  const cols = winW >= 44 ? 3 : 2;
   for (let c = 1; c < cols; c++) {
     const vx = -winW / 2 + (winW * c) / cols;
     const vBar = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, winH - 3, 1.3),
+      new THREE.BoxGeometry(1.1, winH - kickH - 2, 1.2),
       materials.houseTrim
     );
-    vBar.position.set(vx, 0, 1.65);
+    vBar.position.set(vx, glassBottomLocalY + (winH - kickH - 2) / 2, 1.7);
     winGroup.add(vBar);
   }
   const rows = 4;
   for (let r = 1; r < rows; r++) {
-    const hy = -winH / 2 + (winH * r) / rows;
+    const hy = glassBottomLocalY + (glassSpanH * r) / rows;
     const hBar = new THREE.Mesh(
-      new THREE.BoxGeometry(winW - 3, 1.1, 1.3),
+      new THREE.BoxGeometry(winW - 4, 1.1, 1.2),
       materials.houseTrim
     );
-    hBar.position.set(0, hy, 1.65);
+    hBar.position.set(0, hy, 1.7);
     winGroup.add(hBar);
   }
 
@@ -1011,24 +989,19 @@ function buildOctagonalHouseFacade(
     root.add(hMuntin);
   }
 
-  // 4. Large Tall Matching Windows on the Two 45-Degree Adjacent Octagonal Bay Walls!
-  //    These span almost the full 69" angled walls, leaving only narrow corner trim casings
-  //    between the French doors and adjacent windows.
-  const tallWinH = 74;
-  const tallWinBaseY = doorBaseY + 8;
-  addBayWindowOnFacet(root, bv[1], bv[2], 50, tallWinH, tallWinBaseY, materials);
-  addBayWindowOnFacet(root, bv[3], bv[4], 50, tallWinH, tallWinBaseY, materials);
+  // 4. Large Full-Height Picture Windows on the Two 45-Degree Adjacent Octagonal Bay Walls
+  //    Matching the exact French door height (82"), bottom elevation, and lite grid spacing
+  addBayPictureWindowOnFacet(root, bv[1], bv[2], 52, doorH, doorBaseY, materials);
+  addBayPictureWindowOnFacet(root, bv[3], bv[4], 52, doorH, doorBaseY, materials);
 
-  // 5. Flanking Tall Windows on the Two Perpendicular Side Facets of the 5-Sided House Bay
-  addBayWindowOnFacet(root, bv[0], bv[1], 30, tallWinH, tallWinBaseY, materials);
-  addBayWindowOnFacet(root, bv[4], bv[5], 30, tallWinH, tallWinBaseY, materials);
+  // 5. Flanking Full-Height Picture Windows on the Two Perpendicular Side Facets of the House Bay
+  addBayPictureWindowOnFacet(root, bv[0], bv[1], 32, doorH, doorBaseY, materials);
+  addBayPictureWindowOnFacet(root, bv[4], bv[5], 32, doorH, doorBaseY, materials);
 
-  // 6. Concrete Pier Footings beneath all structural 4x4 posts
+  // 6. Concrete Pier Footings beneath all structural 4x4 posts (P0..P5 + bottom stair newels)
   const pierGeo = new THREE.CylinderGeometry(4.0, 4.6, 2.0, 18);
   const pierPts: Vec2[] = [
     ...layout.postVertices,
-    { x: layout.stairLeftX, z: layout.frontPostZ },
-    { x: layout.stairRightX, z: layout.frontPostZ },
     { x: layout.stairLeftX, z: layout.stairBottomPostZ },
     { x: layout.stairRightX, z: layout.stairBottomPostZ },
   ];

@@ -133,8 +133,8 @@ export const DECK_CONSTANTS = {
   FRONT_SPAN: 90,
   /** Side and angled facet lengths along post centerline (~5' 1" — calibrated to 15' 1" exterior bay width) */
   SIDE_SPAN: 60.8,
-  /** Clear stair opening width between stair newel post inner faces */
-  STAIR_CLEAR_WIDTH: 48,
+  /** Clear stair opening width spanning the entire front octagonal face between corner posts P2 and P3 */
+  STAIR_CLEAR_WIDTH: 86.5,
   /** Number of stair risers (21.6 / 3 = 7.2" rise, 2 descending treads) */
   STAIR_RISERS: 3,
   /** Horizontal tread run per step */

@@ -29,7 +29,7 @@ export interface FacetInfo {
 
 export interface PostPlacement {
   id: string;
-  kind: 'wall' | 'corner' | 'stair-top' | 'stair-bottom';
+  kind: 'wall' | 'corner' | 'corner-stair' | 'stair-bottom';
   pos: Vec2;
   /** Outward bisector angle in radians (in XZ plane, atan2(z, x)) */
   bisectorAngle: number;
@@ -155,7 +155,6 @@ export function computeDeckLayout(): DeckGeometryData {
     SIDE_SPAN,
     POST_INSET,
     PICTURE_FRAME_WIDTH,
-    STAIR_CLEAR_WIDTH,
     POST_SIZE,
     STAIR_RISERS,
     STAIR_TREAD_RUN,
@@ -243,10 +242,10 @@ export function computeDeckLayout(): DeckGeometryData {
   }
 
   const frontOuterZ = outerVertices[2].z;
-  const stairHalfCenter = STAIR_CLEAR_WIDTH / 2 + POST_SIZE / 2; // 24 + 1.75 = 25.75"
-  const stairLeftX = -stairHalfCenter;
-  const stairRightX = stairHalfCenter;
-  const numTreads = STAIR_RISERS - 1; // 3 treads descending to landing
+  // Stairs span the entire front octagonal face directly between corner posts P2 and P3
+  const stairLeftX = -halfFront;
+  const stairRightX = halfFront;
+  const numTreads = STAIR_RISERS - 1; // 2 treads descending to landing
   const stairBottomPostZ = frontOuterZ + numTreads * STAIR_TREAD_RUN - POST_SIZE / 2;
 
   return {
@@ -267,24 +266,39 @@ export function computeDeckLayout(): DeckGeometryData {
 }
 
 /**
- * Computes all structural 4x4 post placements (house ends, 4 octagonal vertices,
- * upper stair newels, and lower stair newels).
+ * Computes all structural 4x4 post placements:
+ * - Freestanding end posts near house bay (wall-0, wall-5)
+ * - Side octagonal corner posts (corner-1, corner-4)
+ * - Front octagonal corner posts that also serve as upper stair newels (corner-2, corner-3)
+ * - Bottom stair newel posts at foot of full-width stairs
  */
 export function computePostPlacements(
   layout: DeckGeometryData,
   postOrientation: PostOrientation
 ): PostPlacement[] {
   const posts: PostPlacement[] = [];
-  const { postVertices, facets, frontPostZ, stairLeftX, stairRightX, stairBottomPostZ } = layout;
+  const { postVertices, facets, stairLeftX, stairRightX, stairBottomPostZ } = layout;
 
-  // House wall end posts + 4 octagonal corner posts
   for (let i = 0; i < postVertices.length; i++) {
     const isWall = i === 0 || i === 5;
+    const isFrontStairCorner = i === 2 || i === 3;
     let bisector: Vec2;
     if (i === 0) {
       bisector = facets[0].normal; // (-1, 0)
     } else if (i === 5) {
       bisector = facets[4].normal; // (+1, 0)
+    } else if (i === 2) {
+      // Bisector between Left Diagonal (-0.707, 0.707) and Left Stair outward normal (-1, 0)
+      bisector = normalize2({
+        x: facets[1].normal.x - 1,
+        z: facets[1].normal.z,
+      });
+    } else if (i === 3) {
+      // Bisector between Right Diagonal (0.707, 0.707) and Right Stair outward normal (+1, 0)
+      bisector = normalize2({
+        x: facets[3].normal.x + 1,
+        z: facets[3].normal.z,
+      });
     } else {
       bisector = normalize2({
         x: facets[i - 1].normal.x + facets[i].normal.x,
@@ -293,8 +307,6 @@ export function computePostPlacements(
     }
 
     const bisectorAngle = Math.atan2(bisector.z, bisector.x);
-    // In Three.js, rotating a box around Y by theta maps local +X to (cos(theta), 0, -sin(theta)).
-    // To align local +X with bisector (bx, bz), set rotationY = -atan2(bz, bx).
     let rotationY = 0;
     if (!isWall && postOrientation === 'bisected') {
       rotationY = -bisectorAngle;
@@ -302,7 +314,7 @@ export function computePostPlacements(
 
     posts.push({
       id: isWall ? `wall-${i}` : `corner-${i}`,
-      kind: isWall ? 'wall' : 'corner',
+      kind: isWall ? 'wall' : isFrontStairCorner ? 'corner-stair' : 'corner',
       pos: postVertices[i],
       bisectorAngle,
       rotationY,
@@ -310,30 +322,12 @@ export function computePostPlacements(
     });
   }
 
-  // Two upper stair newel posts flanking the 48" opening on Facet 2
-  posts.push({
-    id: 'stair-top-left',
-    kind: 'stair-top',
-    pos: { x: stairLeftX, z: frontPostZ },
-    bisectorAngle: Math.PI / 2,
-    rotationY: 0,
-    baseY: 0,
-  });
-  posts.push({
-    id: 'stair-top-right',
-    kind: 'stair-top',
-    pos: { x: stairRightX, z: frontPostZ },
-    bisectorAngle: Math.PI / 2,
-    rotationY: 0,
-    baseY: 0,
-  });
-
-  // Two bottom stair newel posts at foot of stairs
+  // Two bottom stair newel posts at foot of full-width front stairs
   posts.push({
     id: 'stair-bottom-left',
     kind: 'stair-bottom',
     pos: { x: stairLeftX, z: stairBottomPostZ },
-    bisectorAngle: Math.PI / 2,
+    bisectorAngle: Math.PI,
     rotationY: 0,
     baseY: 0,
   });
@@ -341,7 +335,7 @@ export function computePostPlacements(
     id: 'stair-bottom-right',
     kind: 'stair-bottom',
     pos: { x: stairRightX, z: stairBottomPostZ },
-    bisectorAngle: Math.PI / 2,
+    bisectorAngle: 0,
     rotationY: 0,
     baseY: 0,
   });
