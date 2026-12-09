@@ -416,7 +416,6 @@ function createBoxwoodTextures(
 export function createMaterialLibrary(): MaterialLibrary {
   const deckWood = createSapeleTextures(101, 4, 1, 1);
   const borderWood = createSapeleTextures(207, -4, 1, 1);
-  const skirtWood = createSapeleTextures(515, -10, 1, 1);
   const railingWood = createSapeleTextures(309, 2, 1.5, 1.5);
   const satinMaps = createSatinPaintMaps();
   const lawnTex = createLawnTexture();
@@ -450,13 +449,13 @@ export function createMaterialLibrary(): MaterialLibrary {
     metalness: 0.02,
   });
 
+  // Painted vertical 1x6 porch skirting & trim matching the posts/rails (defaults to Monterey White HC-27)
   const sapeleSkirt = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#7f482f'),
-    map: skirtWood.map,
-    roughnessMap: skirtWood.roughnessMap,
-    bumpMap: skirtWood.bumpMap,
-    bumpScale: 0.12,
-    roughness: 0.54,
+    color: new THREE.Color('#e9e5d0'),
+    roughnessMap: satinMaps.roughnessMap,
+    bumpMap: satinMaps.bumpMap,
+    bumpScale: 0.035,
+    roughness: 0.38,
     metalness: 0.02,
   });
 

@@ -246,6 +246,12 @@ export class DeckVisualizer {
   }
 
   public updateConfig(config: RailingConfig): void {
+    // Keep painted porch skirting slats & stair skirt matched to the active white railing finish
+    // (staying Monterey White HC-27 when previewing natural oiled Sapele wood railings)
+    const skirtColor =
+      config.finish === 'crisp-white' ? '#f6f5f1' : '#e9e5d0';
+    this.materials.sapeleSkirt.color.set(skirtColor);
+
     if (this.railingResult) {
       this.scene.remove(this.railingResult.group);
       this.railingResult.dispose();

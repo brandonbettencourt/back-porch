@@ -160,7 +160,7 @@ export function buildEnvironment(
       1 / 36,
       rimY
     );
-    const mesh = new THREE.Mesh(geo, materials.sapeleRim);
+    const mesh = new THREE.Mesh(geo, materials.sapeleSkirt);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     root.add(mesh);
@@ -694,7 +694,7 @@ function buildStairs(
   stringerGeo.rotateY(-Math.PI / 2);
 
   for (const side of [-1, 1]) {
-    const sMesh = new THREE.Mesh(stringerGeo, materials.sapeleRim);
+    const sMesh = new THREE.Mesh(stringerGeo, materials.sapeleSkirt);
     // stringerGeo extends in [-stringerThickness, 0] along X after rotateY(-PI/2)
     const xPos =
       side < 0 ? -stairWidth / 2 + stringerThickness + 0.15 : stairWidth / 2 - 0.15;
@@ -933,7 +933,7 @@ function buildOctagonalHouseFacade(
   root.add(mainTrim);
 
   // 3. Large Centered French Patio Door on the Bay's Center Front Wall (z = houseBay.frontZ)
-  const doorW = 64;
+  const doorW = 68;
   const doorH = 82;
   const doorBaseY = DECK_Y + 0.8;
   const doorZ = houseBay.frontZ;
@@ -985,7 +985,7 @@ function buildOctagonalHouseFacade(
     root.add(handle);
 
     // Exterior brass sconce mounted on the narrow trim pier flanking the French doors
-    const sx = side * 36.5;
+    const sx = side * 38.2;
     const sy = doorBaseY + 64;
     const backplate = new THREE.Mesh(
       new THREE.BoxGeometry(3.6, 8.2, 1.4),
@@ -1012,16 +1012,16 @@ function buildOctagonalHouseFacade(
   }
 
   // 4. Large Tall Matching Windows on the Two 45-Degree Adjacent Octagonal Bay Walls!
-  //    These span almost the full 66" angled walls, leaving only narrow corner trim casings
+  //    These span almost the full 69" angled walls, leaving only narrow corner trim casings
   //    between the French doors and adjacent windows.
   const tallWinH = 74;
   const tallWinBaseY = doorBaseY + 8;
-  addBayWindowOnFacet(root, bv[1], bv[2], 46, tallWinH, tallWinBaseY, materials);
-  addBayWindowOnFacet(root, bv[3], bv[4], 46, tallWinH, tallWinBaseY, materials);
+  addBayWindowOnFacet(root, bv[1], bv[2], 50, tallWinH, tallWinBaseY, materials);
+  addBayWindowOnFacet(root, bv[3], bv[4], 50, tallWinH, tallWinBaseY, materials);
 
   // 5. Flanking Tall Windows on the Two Perpendicular Side Facets of the 5-Sided House Bay
-  addBayWindowOnFacet(root, bv[0], bv[1], 28, tallWinH, tallWinBaseY, materials);
-  addBayWindowOnFacet(root, bv[4], bv[5], 28, tallWinH, tallWinBaseY, materials);
+  addBayWindowOnFacet(root, bv[0], bv[1], 30, tallWinH, tallWinBaseY, materials);
+  addBayWindowOnFacet(root, bv[4], bv[5], 30, tallWinH, tallWinBaseY, materials);
 
   // 6. Concrete Pier Footings beneath all structural 4x4 posts
   const pierGeo = new THREE.CylinderGeometry(4.0, 4.6, 2.0, 18);

@@ -129,10 +129,10 @@ export const DECK_CONSTANTS = {
   POST_INSET: 2.5,
   /** Width of picture-frame border boards */
   PICTURE_FRAME_WIDTH: 5.5,
-  /** Center front facet length along post centerline (7 ft — shrunk 1 ft) */
-  FRONT_SPAN: 84,
-  /** Side and angled facet lengths along post centerline (5 ft — shrunk 1 ft) */
-  SIDE_SPAN: 60,
+  /** Center front facet length along post centerline (7' 6" — calibrated to 14' interior room / 15' 1" exterior bay) */
+  FRONT_SPAN: 90,
+  /** Side and angled facet lengths along post centerline (~5' 1" — calibrated to 15' 1" exterior bay width) */
+  SIDE_SPAN: 60.8,
   /** Clear stair opening width between stair newel post inner faces */
   STAIR_CLEAR_WIDTH: 48,
   /** Number of stair risers (21.6 / 3 = 7.2" rise, 2 descending treads) */
@@ -141,10 +141,10 @@ export const DECK_CONSTANTS = {
   STAIR_TREAD_RUN: 11.0,
   /** Maximum clear gap strictly under 4" IRC sphere rule */
   MAX_CODE_GAP: 3.875,
-  /** Z coordinate of the 5-sided octagonal house bay's center French-door wall */
-  HOUSE_BAY_FRONT_Z: 40.0,
-  /** Half-width of the house bay's center French-door facet */
-  HOUSE_BAY_FRONT_HALF_W: 40.0,
-  /** Z coordinate of freestanding end railing posts P0 and P5 (~2.6" clear of 45° house bay wall, < 4" gap) */
+  /** Z coordinate of the 5-sided octagonal house bay's center French-door wall (~5' 2" clear deck depth) */
+  HOUSE_BAY_FRONT_Z: 42.0,
+  /** Half-width of the house bay's center French-door facet (83" exterior = 6' French doors + casings) */
+  HOUSE_BAY_FRONT_HALF_W: 41.5,
+  /** Z coordinate of freestanding end railing posts P0 and P5 (~2.65" clear of 45° house bay wall, < 4" gap) */
   END_POST_Z: 1.0,
 } as const;
