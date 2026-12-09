@@ -160,13 +160,17 @@ export function buildRailingSystem(
   const posts = computePostPlacements(layout, config.postOrientation);
   const postById = new Map(posts.map((p) => [p.id, p]));
 
-  // Stair slope geometry (rise / run)
-  const riserH = DECK_Y / STAIR_RISERS; // 7.2"
-  const stairSlope = riserH / STAIR_TREAD_RUN; // 7.2 / 11.0 = 0.654545
-  const stairRunDist = layout.stairBottomPostZ - layout.frontPostZ;
-  const stairRailDrop = stairRunDist * stairSlope;
-  const bottomStairRailTopY = railTopY - stairRailDrop;
-  const bottomStairCapBottomY = capBottomY - stairRailDrop;
+  // Stair slope geometry (rise / run: 5.4" / 13.5" = 0.40 gentle porch rake)
+  const riserH = DECK_Y / STAIR_RISERS;
+  const stairSlope = riserH / STAIR_TREAD_RUN;
+  const halfCap = config.capWidth / 2;
+  const zTopStairPost = layout.frontPostZ;
+  const zStairElbow = zTopStairPost + halfCap * Math.tan(Math.PI / 8) + 1.6;
+  const zBotStairStart = layout.stairBottomPostZ - POST_SIZE / 2;
+  const stairRunDist = layout.stairBottomPostZ - zTopStairPost;
+  const bottomStairRailTopY = railTopY - stairRunDist * stairSlope;
+  // In Continuous Return mode, rake runs strictly from zStairElbow to zBotStairStart
+  const bottomStairCapBottomY = capBottomY - Math.max(0, zBotStairStart - zStairElbow) * stairSlope;
 
   // Shared post cap geometry (created once if any post is proud)
   const postCapGeo = trackGeo(createPostCapGeometry(config.postCapStyle));
@@ -600,8 +604,16 @@ function buildStairRailings(
     const topEmbed = computeSafeRailEmbedOffset(top.rotationY, { x: 0, z: 1 });
     const zStartRail = zTopPost + topEmbed;
     const zEndRail = zBotPost - halfPost + 0.15;
+    const zElbow = zTopPost + halfCap * Math.tan(Math.PI / 8) + 1.6;
+    const zBotStart = zBotPost - halfPost;
 
-    const dropAt = (z: number) => Math.max(0, z - zTopPost) * ctx.stairSlope;
+    // In Continuous Return mode, pitch breaks cleanly at zElbow and levels out at zBotStart
+    // so the cap rail, 2x4 sub-rail, bottom rail, and balusters stay 100% strictly parallel!
+    const isContinuousReturn = ctx.isContinuousCap && !ctx.proudStairPosts;
+    const dropAt = (z: number) =>
+      isContinuousReturn
+        ? Math.min(Math.max(0, z - zElbow), Math.max(0, zBotStart - zElbow)) * ctx.stairSlope
+        : Math.max(0, z - zTopPost) * ctx.stairSlope;
 
     // Raked bottom rail (between upper corner stair post and lower stair newel)
     const botStart3 = new THREE.Vector3(x, ctx.bottomRailY - dropAt(zStartRail), zStartRail);
@@ -629,8 +641,8 @@ function buildStairRailings(
       rakedTopMesh.castShadow = true;
       rakedTopMesh.receiveShadow = true;
       group.add(rakedTopMesh);
-    } else {
-      // Option 2: Raked 2x4 sub-rail between upper and lower stair newels
+    } else if (ctx.proudStairPosts) {
+      // Option 2 (Proud Stair Posts): raked 2x4 sub-rail + raked cap rail between proud stair posts
       const subStart3 = new THREE.Vector3(x, ctx.subRailBottomY - dropAt(zStartRail), zStartRail);
       const subEnd3 = new THREE.Vector3(x, ctx.subRailBottomY - dropAt(zEndRail), zEndRail);
       const rakedSubGeo = ctx.trackGeo(
@@ -641,96 +653,152 @@ function buildStairRailings(
       rakedSubMesh.receiveShadow = true;
       group.add(rakedSubMesh);
 
-      if (ctx.proudStairPosts) {
-        // Proud Stair Posts (Step-Down): raked cap rail steps down neatly between proud stair posts
-        const capStart3 = new THREE.Vector3(x, ctx.capBottomY - dropAt(zStartRail), zStartRail);
-        const capEnd3 = new THREE.Vector3(x, ctx.capBottomY - dropAt(zEndRail), zEndRail);
-        const rakedCapGeo = ctx.trackGeo(
-          createRakedProfileGeometry(ctx.capRailProfile, capStart3, capEnd3, 1 / 28)
-        );
-        const rakedCapMesh = new THREE.Mesh(rakedCapGeo, mat);
-        rakedCapMesh.castShadow = true;
-        rakedCapMesh.receiveShadow = true;
-        group.add(rakedCapMesh);
-      } else {
-        // Continuous Return: exact -22.5° mitered horizontal turn from diagonal wing onto stair axis
-        // centered over flush corner post P2/P3, pitching into the raked stair cap rail
-        const MITER_NEG_22_5 = -Math.PI / 8;
-        const zElbow = zTopPost + halfCap * Math.tan(Math.PI / 8) + 1.6;
+      const capStart3 = new THREE.Vector3(x, ctx.capBottomY - dropAt(zStartRail), zStartRail);
+      const capEnd3 = new THREE.Vector3(x, ctx.capBottomY - dropAt(zEndRail), zEndRail);
+      const rakedCapGeo = ctx.trackGeo(
+        createRakedProfileGeometry(ctx.capRailProfile, capStart3, capEnd3, 1 / 28)
+      );
+      const rakedCapMesh = new THREE.Mesh(rakedCapGeo, mat);
+      rakedCapMesh.castShadow = true;
+      rakedCapMesh.receiveShadow = true;
+      group.add(rakedCapMesh);
+    } else {
+      // Option 2 (Continuous Throughout Down Steps):
+      // 1) Horizontal -22.5° mitered top elbow over flush corner post P2/P3
+      const MITER_NEG_22_5 = -Math.PI / 8;
+      const yBotCap = ctx.capBottomY - dropAt(zBotStart);
+      const yBotSub = ctx.subRailBottomY - dropAt(zBotStart);
 
-        const elbowGeo = ctx.trackGeo(
-          isRight
-            ? createMiteredProfileGeometry(
-                ctx.capRailProfile,
-                { x, z: zElbow },
-                { x, z: zTopPost },
-                0,
-                MITER_NEG_22_5,
-                1 / 28,
-                ctx.capBottomY,
-                0.015
-              )
-            : createMiteredProfileGeometry(
-                ctx.capRailProfile,
-                { x, z: zTopPost },
-                { x, z: zElbow },
-                MITER_NEG_22_5,
-                0,
-                1 / 28,
-                ctx.capBottomY,
-                0.015
-              )
-        );
-        const elbowMesh = new THREE.Mesh(elbowGeo, mat);
-        elbowMesh.castShadow = true;
-        elbowMesh.receiveShadow = true;
-        group.add(elbowMesh);
+      // Short level sub-rail connector from P2/P3 out to zElbow
+      const levelSubGeo = ctx.trackGeo(
+        createMiteredProfileGeometry(
+          ctx.subRailProfile,
+          { x, z: zStartRail },
+          { x, z: zElbow },
+          0,
+          0,
+          1 / 28,
+          ctx.subRailBottomY
+        )
+      );
+      const levelSubMesh = new THREE.Mesh(levelSubGeo, mat);
+      levelSubMesh.castShadow = true;
+      levelSubMesh.receiveShadow = true;
+      group.add(levelSubMesh);
 
-        // Hairline 22.5° miter seam over corner post P2/P3
-        const seam = createMiterSeamLine(
+      // Raked 2x4 sub-rail strictly parallel directly beneath the continuous raked cap rail
+      const rakedSubGeo = ctx.trackGeo(
+        createRakedProfileGeometry(
+          ctx.subRailProfile,
+          new THREE.Vector3(x, ctx.subRailBottomY, zElbow),
+          new THREE.Vector3(x, yBotSub, zBotStart + 0.15),
+          1 / 28
+        )
+      );
+      const rakedSubMesh = new THREE.Mesh(rakedSubGeo, mat);
+      rakedSubMesh.castShadow = true;
+      rakedSubMesh.receiveShadow = true;
+      group.add(rakedSubMesh);
+
+      const elbowGeo = ctx.trackGeo(
+        isRight
+          ? createMiteredProfileGeometry(
+              ctx.capRailProfile,
+              { x, z: zElbow },
+              { x, z: zTopPost },
+              0,
+              MITER_NEG_22_5,
+              1 / 28,
+              ctx.capBottomY,
+              0.015
+            )
+          : createMiteredProfileGeometry(
+              ctx.capRailProfile,
+              { x, z: zTopPost },
+              { x, z: zElbow },
+              MITER_NEG_22_5,
+              0,
+              1 / 28,
+              ctx.capBottomY,
+              0.015
+            )
+      );
+      const elbowMesh = new THREE.Mesh(elbowGeo, mat);
+      elbowMesh.castShadow = true;
+      elbowMesh.receiveShadow = true;
+      group.add(elbowMesh);
+
+      // Hairline 22.5° miter seam over corner post P2/P3
+      const seam = createMiterSeamLine(
+        ctx.capRailProfile,
+        { x, z: zTopPost },
+        isRight ? { x: 0, z: -1 } : { x: 0, z: 1 },
+        isRight ? { x: 1, z: 0 } : { x: -1, z: 0 },
+        MITER_NEG_22_5,
+        ctx.capBottomY,
+        seamMat
+      );
+      ctx.trackGeo(seam.geometry);
+      group.add(seam);
+
+      // 2) Raked continuous over-the-top stair cap rail from zElbow down to zBotStart
+      const rakedCapGeo = ctx.trackGeo(
+        createRakedProfileGeometry(
           ctx.capRailProfile,
-          { x, z: zTopPost },
-          isRight ? { x: 0, z: -1 } : { x: 0, z: 1 },
-          isRight ? { x: 1, z: 0 } : { x: -1, z: 0 },
-          MITER_NEG_22_5,
-          ctx.capBottomY,
-          seamMat
-        );
-        ctx.trackGeo(seam.geometry);
-        group.add(seam);
+          new THREE.Vector3(x, ctx.capBottomY, zElbow),
+          new THREE.Vector3(x, yBotCap, zBotStart),
+          1 / 28
+        )
+      );
+      const rakedCapMesh = new THREE.Mesh(rakedCapGeo, mat);
+      rakedCapMesh.castShadow = true;
+      rakedCapMesh.receiveShadow = true;
+      group.add(rakedCapMesh);
 
-        // Raked continuous stair cap rail from the top elbow down to the bottom newel post
-        const zBotStart = zBotPost - halfPost;
-        const zBotEnd = zBotPost + halfCap + 0.5;
-        const yBotCap = ctx.capBottomY - dropAt(zBotPost);
+      // Crisp pitch-break seam lines at top elbow (zElbow) and bottom landing return (zBotStart)
+      const stairTangent = isRight ? { x: 0, z: -1 } : { x: 0, z: 1 };
+      const stairNormal = isRight ? { x: 1, z: 0 } : { x: -1, z: 0 };
+      const topPitchSeam = createMiterSeamLine(
+        ctx.capRailProfile,
+        { x, z: zElbow },
+        stairTangent,
+        stairNormal,
+        0,
+        ctx.capBottomY,
+        seamMat
+      );
+      ctx.trackGeo(topPitchSeam.geometry);
+      group.add(topPitchSeam);
 
-        const rakedCapStart = new THREE.Vector3(x, ctx.capBottomY, zElbow - 0.05);
-        const rakedCapEnd = new THREE.Vector3(x, yBotCap, zBotStart + 0.05);
-        const rakedCapGeo = ctx.trackGeo(
-          createRakedProfileGeometry(ctx.capRailProfile, rakedCapStart, rakedCapEnd, 1 / 28)
-        );
-        const rakedCapMesh = new THREE.Mesh(rakedCapGeo, mat);
-        rakedCapMesh.castShadow = true;
-        rakedCapMesh.receiveShadow = true;
-        group.add(rakedCapMesh);
+      const botPitchSeam = createMiterSeamLine(
+        ctx.capRailProfile,
+        { x, z: zBotStart },
+        stairTangent,
+        stairNormal,
+        0,
+        yBotCap,
+        seamMat
+      );
+      ctx.trackGeo(botPitchSeam.geometry);
+      group.add(botPitchSeam);
 
-        // Horizontal over-the-post return landing over the flush bottom stair newel
-        const botCapGeo = ctx.trackGeo(
-          createMiteredProfileGeometry(
-            ctx.capRailProfile,
-            { x, z: zBotStart },
-            { x, z: zBotEnd },
-            0,
-            0,
-            1 / 28,
-            yBotCap
-          )
-        );
-        const botCapMesh = new THREE.Mesh(botCapGeo, mat);
-        botCapMesh.castShadow = true;
-        botCapMesh.receiveShadow = true;
-        group.add(botCapMesh);
-      }
+      // 3) Horizontal over-the-post return landing cap over the flush bottom stair newel
+      const zBotEnd = zBotPost + halfPost + 0.75;
+      const botCapGeo = ctx.trackGeo(
+        createMiteredProfileGeometry(
+          ctx.capRailProfile,
+          { x, z: zBotStart },
+          { x, z: zBotEnd },
+          0,
+          0,
+          1 / 28,
+          yBotCap
+        )
+      );
+      const botCapMesh = new THREE.Mesh(botCapGeo, mat);
+      botCapMesh.castShadow = true;
+      botCapMesh.receiveShadow = true;
+      group.add(botCapMesh);
     }
 
     // Stair balusters (local X runs along stair Z axis => rotateY(PI/2))

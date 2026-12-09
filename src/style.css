@@ -538,6 +538,11 @@ body {
   gap: 7px;
 }
 
+.style-cards-3 {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
 .style-card {
   position: relative;
   display: flex;

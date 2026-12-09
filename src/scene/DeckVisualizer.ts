@@ -132,8 +132,8 @@ export class DeckVisualizer {
       yard: {
         id: 'yard',
         label: 'Yard Eye-Level View',
-        position: new THREE.Vector3(96, 52, 248),
-        target: new THREE.Vector3(0, 42, 54),
+        position: new THREE.Vector3(114, 52, 274),
+        target: new THREE.Vector3(0, 40, 64),
         fov: 42,
       },
       'on-deck': {

@@ -603,20 +603,20 @@ function buildStairs(
   const numTreads = risers - 1; // 3 treads below deck level
   const stairStartZ = layout.frontOuterZ;
 
-  // Build descending treads (each made of two 5.5" Sapele boards with a subtle bullnose overhang)
-  const boardDepth = (treadRun - 0.25) / 2;
+  // Build 3 descending deep treads (each made of three crisp Sapele boards with bullnose front overhang)
+  const boardsPerTread = 3;
+  const boardGap = 0.2;
+  const boardDepth = (treadRun - boardGap * (boardsPerTread - 1)) / boardsPerTread;
   const nosing = 0.75;
 
   for (let i = 0; i < numTreads; i++) {
     const treadTopY = DECK_Y - (i + 1) * riserH;
     const treadStartZ = stairStartZ + i * treadRun;
 
-    for (let b = 0; b < 2; b++) {
-      const depth = b === 1 ? boardDepth + nosing : boardDepth;
-      const centerZ =
-        b === 0
-          ? treadStartZ + boardDepth / 2
-          : treadStartZ + boardDepth + 0.2 + depth / 2;
+    for (let b = 0; b < boardsPerTread; b++) {
+      const isFront = b === boardsPerTread - 1;
+      const depth = isFront ? boardDepth + nosing : boardDepth;
+      const centerZ = treadStartZ + b * (boardDepth + boardGap) + depth / 2;
       const tGeo = new THREE.BoxGeometry(stairWidth, DECK_BOARD_THICKNESS, depth);
       const tMesh = new THREE.Mesh(tGeo, materials.sapeleDeck);
       tMesh.position.set(0, treadTopY - DECK_BOARD_THICKNESS / 2, centerZ);

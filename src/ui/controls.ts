@@ -9,8 +9,6 @@ import {
   type OvalOrientation,
   type PostCapStyle,
   type RailingConfig,
-  type RailingStyle,
-  type StairNewelTreatment,
 } from '../types';
 
 export interface ControlsCallbacks {
@@ -115,10 +113,16 @@ export function initControls(
     presetUpgradeBtn.classList.toggle('is-active', configsEqual(state, UPGRADE_PROPOSAL_CONFIG));
   };
 
+  const getRailingMode = (): 'proud-posts' | 'continuous-deck' | 'continuous-all' => {
+    if (state.railingStyle === 'proud-posts') return 'proud-posts';
+    return state.stairNewelTreatment === 'continuous-return'
+      ? 'continuous-all'
+      : 'continuous-deck';
+  };
+
   const syncAllInputsFromState = () => {
-    setRadioValue('railingStyle', state.railingStyle);
+    setRadioValue('railingMode', getRailingMode());
     setRadioValue('postCapStyle', state.postCapStyle);
-    setRadioValue('stairNewelTreatment', state.stairNewelTreatment);
     setRadioValue('ovalOrientation', state.ovalOrientation);
     setRadioValue('bottomRailProfile', state.bottomRailProfile);
     setRadioValue('finish', state.finish);
@@ -155,14 +159,20 @@ export function initControls(
     });
   };
 
-  wireRadioGroup<RailingStyle>('railingStyle', (v) => {
-    state.railingStyle = v;
+  wireRadioGroup<'proud-posts' | 'continuous-deck' | 'continuous-all'>('railingMode', (mode) => {
+    if (mode === 'proud-posts') {
+      state.railingStyle = 'proud-posts';
+      state.stairNewelTreatment = 'proud-step-down';
+    } else if (mode === 'continuous-deck') {
+      state.railingStyle = 'continuous-cap';
+      state.stairNewelTreatment = 'proud-step-down';
+    } else {
+      state.railingStyle = 'continuous-cap';
+      state.stairNewelTreatment = 'continuous-return';
+    }
   });
   wireRadioGroup<PostCapStyle>('postCapStyle', (v) => {
     state.postCapStyle = v;
-  });
-  wireRadioGroup<StairNewelTreatment>('stairNewelTreatment', (v) => {
-    state.stairNewelTreatment = v;
   });
   wireRadioGroup<OvalOrientation>('ovalOrientation', (v) => {
     state.ovalOrientation = v;

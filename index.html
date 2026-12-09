@@ -33,7 +33,7 @@
             <span class="spec-tag">5-Sided Bay · 135° / 22.5°</span>
           </div>
           <p class="brand-subtitle">
-            14&prime; room bay (14&prime;10&Prime; ext · 2×4 walls) · 5&prime; wings · 22&Prime; high
+            14&prime; room bay (14&prime;10&Prime; ext · 2×4 walls) · 3 deep steps (5.4&Prime; rise)
           </p>
         </header>
 
@@ -150,35 +150,46 @@
             </button>
             <button id="preset-upgrade" type="button" class="preset-btn is-active">
               <span class="preset-btn-title">Upgrade Proposal</span>
-              <span class="preset-btn-sub">4.5&Prime; cap · MS-Designer 3&Prime;</span>
+              <span class="preset-btn-sub">Continuous All · MS-3&Prime;</span>
             </button>
           </div>
 
           <!-- 1. Railing System Style -->
           <fieldset class="control-group">
             <legend class="group-label">1. Railing System Style</legend>
-            <div class="style-cards" role="radiogroup" aria-label="Railing system style">
+            <div class="style-cards style-cards-3" role="radiogroup" aria-label="Railing system style">
               <label class="style-card">
                 <input
                   id="style-proud-posts"
                   type="radio"
-                  name="railingStyle"
+                  name="railingMode"
                   value="proud-posts"
                 />
-                <span class="style-card-title">Option 1: Proud Posts</span>
-                <span class="style-card-desc">No continuous rail · Post caps throughout</span>
+                <span class="style-card-title">Proud Posts (No Continuous Rail)</span>
+                <span class="style-card-desc">Post caps throughout · 3.5&Prime; molded rail between posts</span>
               </label>
 
               <label class="style-card">
                 <input
-                  id="style-continuous-cap"
+                  id="style-continuous-deck"
                   type="radio"
-                  name="railingStyle"
-                  value="continuous-cap"
+                  name="railingMode"
+                  value="continuous-deck"
+                />
+                <span class="style-card-title">Continuous Deck + Proud Stair Posts</span>
+                <span class="style-card-desc">Over-the-top cap on deck · Proud step-down stair newels</span>
+              </label>
+
+              <label class="style-card">
+                <input
+                  id="style-continuous-all"
+                  type="radio"
+                  name="railingMode"
+                  value="continuous-all"
                   checked
                 />
-                <span class="style-card-title">Option 2: Continuous Cap</span>
-                <span class="style-card-desc">Flush posts · 22.5° mitered cap + 2×4 sub-rail</span>
+                <span class="style-card-title">Continuous Throughout (Down Steps)</span>
+                <span class="style-card-desc">Over-the-top mitered cap rail everywhere, continuing down all 3 steps</span>
               </label>
             </div>
 
@@ -208,7 +219,7 @@
             </div>
           </fieldset>
 
-          <!-- 2. Option 2 Specific Controls (Cap Width, Crown/Kerfs, Stair Newel Treatment) -->
+          <!-- 2. Continuous Cap Rail Details -->
           <fieldset id="option2-controls" class="control-group control-subpanel">
             <legend class="group-label">2. Continuous Cap Rail Details</legend>
 
@@ -242,31 +253,6 @@
                 <span class="field-sub">Center 3° ridge pitch with underside kerf grooves</span>
               </label>
               <input id="cap-crown-switch" type="checkbox" switch checked />
-            </div>
-
-            <div class="segmented-field">
-              <span class="field-label">Stair Newel Treatment</span>
-              <div class="segmented-control" role="radiogroup" aria-label="Stair newel treatment">
-                <label class="seg-option">
-                  <input
-                    id="stair-proud"
-                    type="radio"
-                    name="stairNewelTreatment"
-                    value="proud-step-down"
-                    checked
-                  />
-                  <span>Proud Step-Down</span>
-                </label>
-                <label class="seg-option">
-                  <input
-                    id="stair-continuous"
-                    type="radio"
-                    name="stairNewelTreatment"
-                    value="continuous-return"
-                  />
-                  <span>Continuous Return</span>
-                </label>
-              </div>
             </div>
           </fieldset>
 

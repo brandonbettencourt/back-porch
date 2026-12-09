@@ -86,12 +86,12 @@ export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   finish: 'warm-cream',
 };
 
-/** Proposed upgrade preset (Monterey White, square 4x4 posts, continuous crowned cap rail, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
+/** Proposed upgrade preset (Monterey White, square 4x4 posts, continuous crowned cap rail throughout down the steps, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
 export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   railingStyle: 'continuous-cap',
   postCapStyle: 'standard',
   postOrientation: 'square',
-  stairNewelTreatment: 'proud-step-down',
+  stairNewelTreatment: 'continuous-return',
   capWidth: 4.5,
   capCrownAndKerfs: true,
   balusterProfile: 'ms-designer-3',
@@ -103,7 +103,7 @@ export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
 export const DEFAULT_CONFIG: RailingConfig = { ...UPGRADE_PROPOSAL_CONFIG };
 
 export const DECK_CONSTANTS = {
-  /** Elevation of top of deck boards above grass lawn (inches) — 3 risers x 7.2" (~21.6") */
+  /** Elevation of top of deck boards above grass lawn (inches) — 4 gentle risers x 5.4" (21.6") */
   DECK_Y: 21.6,
   /** Deck board thickness (5/4 Sapele) */
   DECK_BOARD_THICKNESS: 1.0,
@@ -135,10 +135,10 @@ export const DECK_CONSTANTS = {
   SIDE_SPAN: 60.1,
   /** Clear stair opening width spanning the entire front octagonal face between corner posts P2 and P3 */
   STAIR_CLEAR_WIDTH: 84.5,
-  /** Number of stair risers (21.6 / 3 = 7.2" rise, 2 descending treads) */
-  STAIR_RISERS: 3,
-  /** Horizontal tread run per step */
-  STAIR_TREAD_RUN: 11.0,
+  /** Number of stair risers (21.6 / 4 = 5.4" gentle rise, 3 descending steps) */
+  STAIR_RISERS: 4,
+  /** Horizontal tread run per step (generous 13.5" deep steps) */
+  STAIR_TREAD_RUN: 13.5,
   /** Maximum clear gap strictly under 4" IRC sphere rule */
   MAX_CODE_GAP: 3.875,
   /** Z coordinate of the 5-sided octagonal house bay's center French-door wall (~5' 1" clear deck depth) */
