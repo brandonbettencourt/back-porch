@@ -1,7 +1,10 @@
 export type RailingStyle = 'proud-posts' | 'continuous-cap';
+export type PostCapStyle = 'standard' | 'ball-finial';
 export type PostOrientation = 'bisected' | 'square';
 export type StairNewelTreatment = 'proud-step-down' | 'continuous-return';
 export type BalusterProfileId =
+  | 'square-1-3-8-turned'
+  | 'square-1-3-8-plain'
   | 'square-1-5-8'
   | 'square-1-3-4'
   | 'square-2-0'
@@ -14,6 +17,7 @@ export type CameraPresetId = 'yard' | 'on-deck' | 'corner-miter' | 'plan';
 
 export interface RailingConfig {
   railingStyle: RailingStyle;
+  postCapStyle: PostCapStyle;
   postOrientation: PostOrientation;
   stairNewelTreatment: StairNewelTreatment;
   capWidth: number; // 3.5 to 6.0 in 0.25 increments
@@ -42,7 +46,7 @@ export interface BalusterSpec {
   bellyMinor: number;
   isOval: boolean;
   /** Style variant for lathe silhouette */
-  latheVariant: 'colonial-vase' | 'colonial' | 'estate' | 'oval-colonial';
+  latheVariant: 'plain-square' | 'colonial-vase' | 'colonial' | 'estate' | 'oval-colonial';
 }
 
 export interface CodeComplianceMetrics {
@@ -58,8 +62,24 @@ export interface CodeComplianceMetrics {
   compliant: boolean;
 }
 
-export const DEFAULT_CONFIG: RailingConfig = {
+/** Baseline representing the current existing porch (proud posts, standard caps, 1-3/8" spindles, flat bottom rail) */
+export const EXISTING_CONDITION_CONFIG: RailingConfig = {
+  railingStyle: 'proud-posts',
+  postCapStyle: 'standard',
+  postOrientation: 'bisected',
+  stairNewelTreatment: 'proud-step-down',
+  capWidth: 4.5,
+  capCrownAndKerfs: true,
+  balusterProfile: 'square-1-3-8-turned',
+  ovalOrientation: 'wide-out',
+  bottomRailProfile: 'flat',
+  finish: 'crisp-white',
+};
+
+/** Proposed upgrade preset (continuous crowned cap rail, fuller 1-3/4" Colonial balusters, 12° water-shedding bottom rail) */
+export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   railingStyle: 'continuous-cap',
+  postCapStyle: 'standard',
   postOrientation: 'bisected',
   stairNewelTreatment: 'proud-step-down',
   capWidth: 4.5,
@@ -69,6 +89,8 @@ export const DEFAULT_CONFIG: RailingConfig = {
   bottomRailProfile: 'crowned-12',
   finish: 'crisp-white',
 };
+
+export const DEFAULT_CONFIG: RailingConfig = { ...UPGRADE_PROPOSAL_CONFIG };
 
 export const DECK_CONSTANTS = {
   /** Elevation of top of deck boards above grass lawn (inches) — 4 risers x 7.2" */

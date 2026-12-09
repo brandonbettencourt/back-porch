@@ -142,6 +142,18 @@
         </div>
 
         <div id="panel-body" class="panel-body">
+          <!-- Quick 1-Click Baseline Comparison Presets -->
+          <div class="preset-strip" role="group" aria-label="Quick comparison presets">
+            <button id="preset-existing" type="button" class="preset-btn">
+              <span class="preset-btn-title">Current Existing</span>
+              <span class="preset-btn-sub">Standard caps · 1-3/8&Prime;</span>
+            </button>
+            <button id="preset-upgrade" type="button" class="preset-btn is-active">
+              <span class="preset-btn-title">Upgrade Proposal</span>
+              <span class="preset-btn-sub">4.5&Prime; cap · 1-3/4&Prime;</span>
+            </button>
+          </div>
+
           <!-- 1. Railing System Style -->
           <fieldset class="control-group">
             <legend class="group-label">1. Railing System Style</legend>
@@ -154,7 +166,7 @@
                   value="proud-posts"
                 />
                 <span class="style-card-title">Option 1: Proud Posts</span>
-                <span class="style-card-desc">4×4 +5&Prime; with caps · 3.5&Prime; molded rail between</span>
+                <span class="style-card-desc">No continuous rail · Post caps throughout</span>
               </label>
 
               <label class="style-card">
@@ -168,6 +180,31 @@
                 <span class="style-card-title">Option 2: Continuous Cap</span>
                 <span class="style-card-desc">Flush posts · 22.5° mitered cap + 2×4 sub-rail</span>
               </label>
+            </div>
+
+            <div id="post-cap-style-group" class="segmented-field">
+              <span class="field-label">Post Cap Style (Proud Posts)</span>
+              <div class="segmented-control" role="radiogroup" aria-label="Post cap style">
+                <label class="seg-option">
+                  <input
+                    id="cap-style-standard"
+                    type="radio"
+                    name="postCapStyle"
+                    value="standard"
+                    checked
+                  />
+                  <span>Standard Pyramid Cap</span>
+                </label>
+                <label class="seg-option">
+                  <input
+                    id="cap-style-ball"
+                    type="radio"
+                    name="postCapStyle"
+                    value="ball-finial"
+                  />
+                  <span>Pyramid + Ball Finial</span>
+                </label>
+              </div>
             </div>
           </fieldset>
 
@@ -264,6 +301,8 @@
             <legend class="group-label">3. Baluster Profile &amp; Size</legend>
             <label for="baluster-select" class="sr-only">Baluster Profile and Size</label>
             <select id="baluster-select" name="balusterProfile" class="brand-select">
+              <option value="square-1-3-8-turned">1-3/8&Prime; Square Turned (Current Existing)</option>
+              <option value="square-1-3-8-plain">1-3/8&Prime; Square Plain (Straight Spindle)</option>
               <option value="square-1-5-8">1-5/8&Prime; Square Turned (Colonial/Vase)</option>
               <option value="square-1-3-4" selected>1-3/4&Prime; Square Turned (Colonial)</option>
               <option value="square-2-0">2.0&Prime; Square Turned (Colonial)</option>

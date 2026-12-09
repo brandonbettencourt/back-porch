@@ -10,6 +10,32 @@ import {
 } from '../types';
 
 export const BALUSTER_SPECS: Record<BalusterProfileId, BalusterSpec> = {
+  'square-1-3-8-turned': {
+    id: 'square-1-3-8-turned',
+    label: '1-3/8" Square Turned (Current Existing)',
+    shortLabel: '1-3/8" × 1-3/8"',
+    blockMajor: 1.375,
+    blockMinor: 1.375,
+    neckMajor: 0.75,
+    neckMinor: 0.75,
+    bellyMajor: 1.25,
+    bellyMinor: 1.25,
+    isOval: false,
+    latheVariant: 'colonial-vase',
+  },
+  'square-1-3-8-plain': {
+    id: 'square-1-3-8-plain',
+    label: '1-3/8" Square Plain (Straight Spindle)',
+    shortLabel: '1-3/8" × 1-3/8" Plain',
+    blockMajor: 1.375,
+    blockMinor: 1.375,
+    neckMajor: 1.375,
+    neckMinor: 1.375,
+    bellyMajor: 1.375,
+    bellyMinor: 1.375,
+    isOval: false,
+    latheVariant: 'plain-square',
+  },
   'square-1-5-8': {
     id: 'square-1-5-8',
     label: '1-5/8" Square Turned (Colonial/Vase)',
@@ -298,6 +324,34 @@ export function createBalusterGeometry(
   height: number
 ): THREE.BufferGeometry {
   const { blockAlongRail, blockDepth } = getActiveNeckAlongRail(spec, ovalOrientation);
+  const embed = 0.35;
+
+  // Straight plain square spindle (with subtle 1/16" chamfered edges for realistic highlights)
+  if (spec.latheVariant === 'plain-square') {
+    const hw = blockAlongRail / 2;
+    const hd = blockDepth / 2;
+    const e = 0.06;
+    const shape = new THREE.Shape();
+    shape.moveTo(-(hw - e), -hd);
+    shape.lineTo(hw - e, -hd);
+    shape.lineTo(hw, -(hd - e));
+    shape.lineTo(hw, hd - e);
+    shape.lineTo(hw - e, hd);
+    shape.lineTo(-(hw - e), hd);
+    shape.lineTo(-hw, hd - e);
+    shape.lineTo(-hw, -(hd - e));
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: height + embed * 2,
+      bevelEnabled: false,
+    });
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, -embed, 0);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
   const rx = blockAlongRail / 2;
   const rz = blockDepth / 2;
 
@@ -334,8 +388,7 @@ export function createBalusterGeometry(
   latheGeo.scale(rx, 1, rz);
   latheGeo.computeVertexNormals();
 
-  // 2. Bottom square/rectangular block (slightly oversized into bottom rail by 0.25" for zero gap)
-  const embed = 0.35;
+  // 2. Bottom square/rectangular block (slightly oversized into bottom rail by 0.35" for zero gap)
   const botBox = new THREE.BoxGeometry(blockAlongRail, bottomBlockH + embed, blockDepth);
   botBox.translate(0, (bottomBlockH - embed) / 2, 0);
 

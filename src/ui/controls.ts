@@ -1,14 +1,17 @@
-import type {
-  BalusterProfileId,
-  BottomRailProfile,
-  CameraPresetId,
-  CodeComplianceMetrics,
-  FinishOption,
-  OvalOrientation,
-  PostOrientation,
-  RailingConfig,
-  RailingStyle,
-  StairNewelTreatment,
+import {
+  EXISTING_CONDITION_CONFIG,
+  UPGRADE_PROPOSAL_CONFIG,
+  type BalusterProfileId,
+  type BottomRailProfile,
+  type CameraPresetId,
+  type CodeComplianceMetrics,
+  type FinishOption,
+  type OvalOrientation,
+  type PostCapStyle,
+  type PostOrientation,
+  type RailingConfig,
+  type RailingStyle,
+  type StairNewelTreatment,
 } from '../types';
 
 export interface ControlsCallbacks {
@@ -21,9 +24,25 @@ export interface ControlsController {
   setActivePreset: (preset: CameraPresetId | null) => void;
 }
 
+function configsEqual(a: RailingConfig, b: RailingConfig): boolean {
+  return (
+    a.railingStyle === b.railingStyle &&
+    a.postCapStyle === b.postCapStyle &&
+    a.postOrientation === b.postOrientation &&
+    a.stairNewelTreatment === b.stairNewelTreatment &&
+    a.capWidth === b.capWidth &&
+    a.capCrownAndKerfs === b.capCrownAndKerfs &&
+    a.balusterProfile === b.balusterProfile &&
+    a.ovalOrientation === b.ovalOrientation &&
+    a.bottomRailProfile === b.bottomRailProfile &&
+    a.finish === b.finish
+  );
+}
+
 /**
- * Wires up all floating HTML configurator controls, live IRC code HUD, camera preset buttons,
- * keyboard shortcuts (1-4), slider CSS progress syncing, and conditional switch polyfill.
+ * Wires up all floating HTML configurator controls, quick comparison presets (Existing Condition
+ * vs Upgrade Proposal), live IRC code HUD, camera preset buttons, keyboard shortcuts (1-4),
+ * slider CSS progress syncing, and conditional switch polyfill.
  */
 export function initControls(
   initialConfig: RailingConfig,
@@ -38,6 +57,9 @@ export function initControls(
   const state: RailingConfig = { ...initialConfig };
 
   // DOM references
+  const presetExistingBtn = document.getElementById('preset-existing') as HTMLButtonElement;
+  const presetUpgradeBtn = document.getElementById('preset-upgrade') as HTMLButtonElement;
+  const postCapStyleGroup = document.getElementById('post-cap-style-group') as HTMLDivElement;
   const option2Group = document.getElementById('option2-controls') as HTMLFieldSetElement;
   const capWidthSlider = document.getElementById('cap-width-slider') as HTMLInputElement;
   const capWidthOutput = document.getElementById('cap-width-output') as HTMLOutputElement;
@@ -70,20 +92,57 @@ export function initControls(
     capWidthOutput.textContent = `${val.toFixed(2)}"`;
   };
 
-  // Sync contextual UI visibility (Option 2 panel & 2x3 Oval orientation)
+  const setRadioValue = (name: string, value: string) => {
+    const radios = document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`);
+    radios.forEach((r) => {
+      r.checked = r.value === value;
+    });
+  };
+
+  // Sync contextual UI visibility and quick preset highlight
   const syncConditionalPanels = () => {
     const isOption2 = state.railingStyle === 'continuous-cap';
     option2Group.classList.toggle('is-disabled', !isOption2);
     option2Group.disabled = !isOption2;
 
+    const hasProudPosts =
+      state.railingStyle === 'proud-posts' || state.stairNewelTreatment === 'proud-step-down';
+    postCapStyleGroup.classList.toggle('is-disabled', !hasProudPosts);
+
     const isOval = state.balusterProfile === 'oval-2x3';
     ovalGroup.classList.toggle('is-hidden', !isOval);
+
+    presetExistingBtn.classList.toggle('is-active', configsEqual(state, EXISTING_CONDITION_CONFIG));
+    presetUpgradeBtn.classList.toggle('is-active', configsEqual(state, UPGRADE_PROPOSAL_CONFIG));
+  };
+
+  const syncAllInputsFromState = () => {
+    setRadioValue('railingStyle', state.railingStyle);
+    setRadioValue('postCapStyle', state.postCapStyle);
+    setRadioValue('stairNewelTreatment', state.stairNewelTreatment);
+    setRadioValue('postOrientation', state.postOrientation);
+    setRadioValue('ovalOrientation', state.ovalOrientation);
+    setRadioValue('bottomRailProfile', state.bottomRailProfile);
+    setRadioValue('finish', state.finish);
+    capWidthSlider.value = String(state.capWidth);
+    syncSliderVisuals();
+    capCrownSwitch.checked = state.capCrownAndKerfs;
+    balusterSelect.value = state.balusterProfile;
   };
 
   const emitChange = () => {
     syncConditionalPanels();
     callbacks.onConfigChange({ ...state });
   };
+
+  const applyPreset = (preset: RailingConfig) => {
+    Object.assign(state, preset);
+    syncAllInputsFromState();
+    emitChange();
+  };
+
+  presetExistingBtn.addEventListener('click', () => applyPreset(EXISTING_CONDITION_CONFIG));
+  presetUpgradeBtn.addEventListener('click', () => applyPreset(UPGRADE_PROPOSAL_CONFIG));
 
   // Wire radio groups cleanly
   const wireRadioGroup = <T extends string>(name: string, setter: (val: T) => void) => {
@@ -100,6 +159,9 @@ export function initControls(
 
   wireRadioGroup<RailingStyle>('railingStyle', (v) => {
     state.railingStyle = v;
+  });
+  wireRadioGroup<PostCapStyle>('postCapStyle', (v) => {
+    state.postCapStyle = v;
   });
   wireRadioGroup<StairNewelTreatment>('stairNewelTreatment', (v) => {
     state.stairNewelTreatment = v;
@@ -118,8 +180,6 @@ export function initControls(
   });
 
   // Cap Width range slider
-  capWidthSlider.value = String(state.capWidth);
-  syncSliderVisuals();
   capWidthSlider.addEventListener('input', () => {
     state.capWidth = parseFloat(capWidthSlider.value);
     syncSliderVisuals();
@@ -127,14 +187,12 @@ export function initControls(
   });
 
   // 3-degree Crown & Underside Drip Kerfs switch
-  capCrownSwitch.checked = state.capCrownAndKerfs;
   capCrownSwitch.addEventListener('change', () => {
     state.capCrownAndKerfs = capCrownSwitch.checked;
     emitChange();
   });
 
   // Baluster Profile branded select
-  balusterSelect.value = state.balusterProfile;
   balusterSelect.addEventListener('change', () => {
     state.balusterProfile = balusterSelect.value as BalusterProfileId;
     emitChange();
@@ -182,6 +240,7 @@ export function initControls(
     }
   });
 
+  syncAllInputsFromState();
   syncConditionalPanels();
 
   return {

@@ -474,6 +474,61 @@ body {
   display: none !important;
 }
 
+.segmented-field.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Quick Baseline Comparison Presets */
+.preset-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-hairline);
+  background: var(--surface-muted);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.preset-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+}
+
+.preset-btn.is-active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: #faf8f4;
+}
+
+.preset-btn:focus-visible {
+  outline: 2px solid var(--accent-sapele);
+  outline-offset: 2px;
+}
+
+.preset-btn-title {
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.preset-btn-sub {
+  font-size: 0.64rem;
+  opacity: 0.78;
+}
+
 /* ==========================================================================
    Railing System Style Radio Cards
    ========================================================================== */

@@ -169,7 +169,7 @@ export function buildRailingSystem(
   const bottomStairCapBottomY = capBottomY - stairRailDrop;
 
   // Shared post cap geometry (created once if any post is proud)
-  const postCapGeo = trackGeo(createPostCapGeometry());
+  const postCapGeo = trackGeo(createPostCapGeometry(config.postCapStyle));
 
   // 2. Build all bare 3.5" x 3.5" structural 4x4 posts extending all the way down to piers
   for (const post of posts) {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { type BottomRailProfile, DECK_CONSTANTS } from '../types';
+import { type BottomRailProfile, DECK_CONSTANTS, type PostCapStyle } from '../types';
 import type { ProfilePoint2D } from './deckLayout';
 
 /**
@@ -166,53 +166,75 @@ export function getBottomRailProfile(style: BottomRailProfile): ProfilePoint2D[]
 }
 
 /**
- * Builds an architectural Pyramid + Turned Ball Post Cap centered on (0, 0, 0)
- * where Y = 0 is the top of the bare 3.5" x 3.5" post shaft.
+ * Builds an architectural Post Cap centered on (0, 0, 0) where Y = 0 is the top of the
+ * bare 3.5" x 3.5" post shaft:
+ * - `standard`: Classic low-profile overhanging 4x4 pyramid post cap (no tall ball finial)
+ * - `ball-finial`: Multi-tiered architectural pyramid cap topped with a turned colonial ball finial
  */
-export function createPostCapGeometry(): THREE.BufferGeometry {
+export function createPostCapGeometry(capStyle: PostCapStyle = 'standard'): THREE.BufferGeometry {
   const postW = DECK_CONSTANTS.POST_SIZE; // 3.5"
   const parts: THREE.BufferGeometry[] = [];
 
-  // 1. Lower molded skirt / cove collar wrapping 0.55" down around the post top
-  const skirt = new THREE.BoxGeometry(postW + 0.55, 0.55, postW + 0.55);
-  skirt.translate(0, -0.15, 0);
-  parts.push(skirt);
+  if (capStyle === 'standard') {
+    // 1. Clean skirt collar hugging the post top
+    const skirt = new THREE.BoxGeometry(postW + 0.5, 0.45, postW + 0.5);
+    skirt.translate(0, -0.12, 0);
+    parts.push(skirt);
 
-  // 2. Main overhanging crown molding plinth (4.6" x 4.6" x 0.45")
-  const plinth = new THREE.BoxGeometry(postW + 1.1, 0.45, postW + 1.1);
-  plinth.translate(0, 0.35, 0);
-  parts.push(plinth);
+    // 2. Classic overhanging flat-fascia cap ledge (4.55" x 4.55" x 0.48")
+    const ledge = new THREE.BoxGeometry(postW + 1.05, 0.48, postW + 1.05);
+    ledge.translate(0, 0.34, 0);
+    parts.push(ledge);
 
-  // 3. Stepped upper fillet
-  const step = new THREE.BoxGeometry(postW + 0.65, 0.25, postW + 0.65);
-  step.translate(0, 0.70, 0);
-  parts.push(step);
+    // 3. Low-profile water-shedding 4-sided pyramid bevel top (0.62" rise)
+    const pyrBaseR = ((postW + 1.02) / 2) * Math.SQRT2;
+    const pyrTopR = (0.35 / 2) * Math.SQRT2;
+    const pyramid = new THREE.CylinderGeometry(pyrTopR, pyrBaseR, 0.62, 4, 1);
+    pyramid.rotateY(Math.PI / 4);
+    pyramid.translate(0, 0.58 + 0.31, 0);
+    parts.push(pyramid);
+  } else {
+    // 1. Lower molded skirt / cove collar wrapping 0.55" down around the post top
+    const skirt = new THREE.BoxGeometry(postW + 0.55, 0.55, postW + 0.55);
+    skirt.translate(0, -0.15, 0);
+    parts.push(skirt);
 
-  // 4. Crisp 4-sided architectural pyramid hip (rotated 45 deg so edges align with X/Z)
-  const pyrBaseRadius = ((postW + 0.55) / 2) * Math.SQRT2;
-  const pyrTopRadius = (1.35 / 2) * Math.SQRT2;
-  const pyramid = new THREE.CylinderGeometry(pyrTopRadius, pyrBaseRadius, 0.95, 4, 1);
-  pyramid.rotateY(Math.PI / 4);
-  pyramid.translate(0, 0.825 + 0.475, 0);
-  parts.push(pyramid);
+    // 2. Main overhanging crown molding plinth (4.6" x 4.6" x 0.45")
+    const plinth = new THREE.BoxGeometry(postW + 1.1, 0.45, postW + 1.1);
+    plinth.translate(0, 0.35, 0);
+    parts.push(plinth);
 
-  // 5. Turned neck + colonial ball finial via LatheGeometry
-  const ballProfile = [
-    new THREE.Vector2(0.01, 1.75),
-    new THREE.Vector2(0.72, 1.75),
-    new THREE.Vector2(0.76, 1.88),
-    new THREE.Vector2(0.52, 2.02), // neck cove
-    new THREE.Vector2(0.58, 2.18),
-    new THREE.Vector2(0.88, 2.42),
-    new THREE.Vector2(1.06, 2.74), // ball equator
-    new THREE.Vector2(1.06, 2.98),
-    new THREE.Vector2(0.92, 3.30),
-    new THREE.Vector2(0.62, 3.58),
-    new THREE.Vector2(0.24, 3.74),
-    new THREE.Vector2(0.01, 3.78),
-  ];
-  const finial = new THREE.LatheGeometry(ballProfile, 28);
-  parts.push(finial);
+    // 3. Stepped upper fillet
+    const step = new THREE.BoxGeometry(postW + 0.65, 0.25, postW + 0.65);
+    step.translate(0, 0.70, 0);
+    parts.push(step);
+
+    // 4. Crisp 4-sided architectural pyramid hip (rotated 45 deg so edges align with X/Z)
+    const pyrBaseRadius = ((postW + 0.55) / 2) * Math.SQRT2;
+    const pyrTopRadius = (1.35 / 2) * Math.SQRT2;
+    const pyramid = new THREE.CylinderGeometry(pyrTopRadius, pyrBaseRadius, 0.95, 4, 1);
+    pyramid.rotateY(Math.PI / 4);
+    pyramid.translate(0, 0.825 + 0.475, 0);
+    parts.push(pyramid);
+
+    // 5. Turned neck + colonial ball finial via LatheGeometry
+    const ballProfile = [
+      new THREE.Vector2(0.01, 1.75),
+      new THREE.Vector2(0.72, 1.75),
+      new THREE.Vector2(0.76, 1.88),
+      new THREE.Vector2(0.52, 2.02), // neck cove
+      new THREE.Vector2(0.58, 2.18),
+      new THREE.Vector2(0.88, 2.42),
+      new THREE.Vector2(1.06, 2.74), // ball equator
+      new THREE.Vector2(1.06, 2.98),
+      new THREE.Vector2(0.92, 3.30),
+      new THREE.Vector2(0.62, 3.58),
+      new THREE.Vector2(0.24, 3.74),
+      new THREE.Vector2(0.01, 3.78),
+    ];
+    const finial = new THREE.LatheGeometry(ballProfile, 28);
+    parts.push(finial);
+  }
 
   const nonIndexed = parts.map((g) => {
     const ni = g.index ? g.toNonIndexed() : g;
