@@ -1,0 +1,112 @@
+export type RailingStyle = 'proud-posts' | 'continuous-cap';
+export type PostOrientation = 'bisected' | 'square';
+export type StairNewelTreatment = 'proud-step-down' | 'continuous-return';
+export type BalusterProfileId =
+  | 'square-1-5-8'
+  | 'square-1-3-4'
+  | 'square-2-0'
+  | 'square-2-1-2'
+  | 'oval-2x3';
+export type OvalOrientation = 'wide-out' | 'narrow-out';
+export type BottomRailProfile = 'flat' | 'crowned-12';
+export type FinishOption = 'crisp-white' | 'warm-cream' | 'natural-sapele';
+export type CameraPresetId = 'yard' | 'on-deck' | 'corner-miter' | 'plan';
+
+export interface RailingConfig {
+  railingStyle: RailingStyle;
+  postOrientation: PostOrientation;
+  stairNewelTreatment: StairNewelTreatment;
+  capWidth: number; // 3.5 to 6.0 in 0.25 increments
+  capCrownAndKerfs: boolean;
+  balusterProfile: BalusterProfileId;
+  ovalOrientation: OvalOrientation;
+  bottomRailProfile: BottomRailProfile;
+  finish: FinishOption;
+}
+
+export interface BalusterSpec {
+  id: BalusterProfileId;
+  label: string;
+  shortLabel: string;
+  /** Width of square/rectangular block along major axis (inches) */
+  blockMajor: number;
+  /** Width of square/rectangular block along minor axis (inches) */
+  blockMinor: number;
+  /** Narrowest turned neck diameter along major axis (inches) */
+  neckMajor: number;
+  /** Narrowest turned neck diameter along minor axis (inches) */
+  neckMinor: number;
+  /** Widest urn/vase belly diameter along major axis (inches) */
+  bellyMajor: number;
+  /** Widest urn/vase belly diameter along minor axis (inches) */
+  bellyMinor: number;
+  isOval: boolean;
+  /** Style variant for lathe silhouette */
+  latheVariant: 'colonial-vase' | 'colonial' | 'estate' | 'oval-colonial';
+}
+
+export interface CodeComplianceMetrics {
+  blockSizeLabel: string;
+  neckDiameterLabel: string;
+  neckAlongRail: number;
+  centerToCenter: number;
+  maxClearGap: number;
+  overallMaxClearGap: number;
+  capOverhangPerSide: number;
+  capOverhangLabel: string;
+  totalBalusters: number;
+  compliant: boolean;
+}
+
+export const DEFAULT_CONFIG: RailingConfig = {
+  railingStyle: 'continuous-cap',
+  postOrientation: 'bisected',
+  stairNewelTreatment: 'proud-step-down',
+  capWidth: 4.5,
+  capCrownAndKerfs: true,
+  balusterProfile: 'square-1-3-4',
+  ovalOrientation: 'wide-out',
+  bottomRailProfile: 'crowned-12',
+  finish: 'crisp-white',
+};
+
+export const DECK_CONSTANTS = {
+  /** Elevation of top of deck boards above grass lawn (inches) */
+  DECK_Y: 36,
+  /** Deck board thickness (5/4 Sapele) */
+  DECK_BOARD_THICKNESS: 1.0,
+  /** Rim joist / fascia height below deck boards */
+  RIM_HEIGHT: 9.5,
+  /** Structural 4x4 actual dimension */
+  POST_SIZE: 3.5,
+  /** Guardrail finished top height above deck surface */
+  RAIL_HEIGHT: 36,
+  /** Bottom rail clear gap above deck surface (under 4" sphere code) */
+  BOTTOM_RAIL_GAP: 3.5,
+  /** Bottom rail height */
+  BOTTOM_RAIL_HEIGHT: 1.75,
+  /** Option 1 proud post extension above top rail */
+  PROUD_POST_EXTENSION: 5.0,
+  /** Option 2 2x4 structural sub-rail height */
+  SUB_RAIL_HEIGHT: 1.5,
+  /** Option 2 cap rail edge thickness */
+  CAP_EDGE_THICKNESS: 1.25,
+  /** Option 1 molded top rail total height */
+  MOLDED_RAIL_HEIGHT: 2.75,
+  /** Distance from outer deck picture-frame edge to post centerline */
+  POST_INSET: 2.5,
+  /** Width of picture-frame border boards */
+  PICTURE_FRAME_WIDTH: 5.5,
+  /** Center front facet length along post centerline (~8 ft) */
+  FRONT_SPAN: 96,
+  /** Side and angled facet lengths along post centerline (~6 ft) */
+  SIDE_SPAN: 72,
+  /** Clear stair opening width between stair newel post inner faces */
+  STAIR_CLEAR_WIDTH: 48,
+  /** Number of stair risers (36 / 5 = 7.2" rise) */
+  STAIR_RISERS: 5,
+  /** Horizontal tread run per step */
+  STAIR_TREAD_RUN: 11.0,
+  /** Maximum clear gap strictly under 4" IRC sphere rule */
+  MAX_CODE_GAP: 3.875,
+} as const;
