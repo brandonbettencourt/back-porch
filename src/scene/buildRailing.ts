@@ -413,13 +413,22 @@ export function buildRailingSystem(
       group.add(subMesh);
 
       // Option 2B: Continuous Over-the-Top Cap Rail with exact 22.5° miters centered over corner posts
+      // At freestanding end posts (wall-0 and wall-5), extend cap flush to the post's outer back face
+      // (staying clear of the angled house bay window casing with zero attachment)
       const halfPost = POST_SIZE / 2;
+      const isFreeEndStart = span.startPost.kind === 'wall';
+      const isFreeEndEnd = span.endPost.kind === 'wall';
+
       const capStart: Vec2 = span.capButtStart
         ? { x: span.start.x + T.x * (halfPost - 0.05), z: span.start.z + T.z * (halfPost - 0.05) }
-        : span.start;
+        : isFreeEndStart
+          ? { x: span.start.x - T.x * halfPost, z: span.start.z - T.z * halfPost }
+          : span.start;
       const capEnd: Vec2 = span.capButtEnd
         ? { x: span.end.x - T.x * (halfPost - 0.05), z: span.end.z - T.z * (halfPost - 0.05) }
-        : span.end;
+        : isFreeEndEnd
+          ? { x: span.end.x + T.x * halfPost, z: span.end.z + T.z * halfPost }
+          : span.end;
 
       const capGeo = trackGeo(
         createMiteredProfileGeometry(

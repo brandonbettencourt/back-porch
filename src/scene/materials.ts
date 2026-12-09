@@ -5,11 +5,16 @@ export interface MaterialLibrary {
   sapeleDeck: THREE.MeshStandardMaterial;
   sapeleBorder: THREE.MeshStandardMaterial;
   sapeleRim: THREE.MeshStandardMaterial;
+  sapeleSkirt: THREE.MeshStandardMaterial;
   railingFinishes: Record<FinishOption, THREE.MeshStandardMaterial>;
   seamAccent: THREE.LineBasicMaterial;
   lawn: THREE.MeshStandardMaterial;
+  boxwoodLight: THREE.MeshStandardMaterial;
+  boxwoodDark: THREE.MeshStandardMaterial;
+  mulch: THREE.MeshStandardMaterial;
   siding: THREE.MeshStandardMaterial;
   houseTrim: THREE.MeshStandardMaterial;
+  houseRoof: THREE.MeshStandardMaterial;
   foundation: THREE.MeshStandardMaterial;
   bluestone: THREE.MeshStandardMaterial;
   concretePier: THREE.MeshStandardMaterial;
@@ -316,13 +321,108 @@ function createClapboardTexture(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
   return { map, bumpMap };
 }
 
+/**
+ * Generates a rich leafy evergreen boxwood foliage texture & bump map for shrub clusters.
+ */
+function createBoxwoodTextures(
+  seed: number,
+  brightShift: number
+): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
+  const size = 256;
+  const rand = seededRandom(seed);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  const bump = document.createElement('canvas');
+  bump.width = size;
+  bump.height = size;
+  const bctx = bump.getContext('2d')!;
+
+  ctx.fillStyle = brightShift > 0 ? '#325427' : '#26421f';
+  ctx.fillRect(0, 0, size, size);
+  bctx.fillStyle = '#555555';
+  bctx.fillRect(0, 0, size, size);
+
+  // Overlapping small oval boxwood leaves in layered evergreen tones
+  for (let i = 0; i < 2400; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const rx = 2.6 + rand() * 3.4;
+    const ry = 1.6 + rand() * 2.2;
+    const rot = rand() * Math.PI;
+    const tone = rand();
+
+    let r: number;
+    let g: number;
+    let b: number;
+    let bv: number;
+    if (tone < 0.28) {
+      // Deep inner shadow leaf
+      r = 28;
+      g = 52;
+      b = 24;
+      bv = 55;
+    } else if (tone < 0.72) {
+      // Mature mid boxwood green
+      r = 52 + brightShift;
+      g = 89 + brightShift;
+      b = 40 + Math.round(brightShift * 0.5);
+      bv = 135;
+    } else {
+      // Sunlit outer leaf tips
+      r = 84 + brightShift;
+      g = 124 + brightShift;
+      b = 58 + Math.round(brightShift * 0.6);
+      bv = 210;
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    bctx.save();
+    bctx.translate(x, y);
+    bctx.rotate(rot);
+    bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bctx.beginPath();
+    bctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.restore();
+  }
+
+  const map = new THREE.CanvasTexture(canvas);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(2, 2);
+  map.anisotropy = 4;
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const bumpMap = new THREE.CanvasTexture(bump);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(2, 2);
+
+  return { map, bumpMap };
+}
+
 export function createMaterialLibrary(): MaterialLibrary {
   const deckWood = createSapeleTextures(101, 4, 1, 1);
   const borderWood = createSapeleTextures(207, -4, 1, 1);
+  const skirtWood = createSapeleTextures(515, -10, 1, 1);
   const railingWood = createSapeleTextures(309, 2, 1.5, 1.5);
   const satinMaps = createSatinPaintMaps();
   const lawnTex = createLawnTexture();
   const sidingTex = createClapboardTexture();
+  const boxLightTex = createBoxwoodTextures(7701, 10);
+  const boxDarkTex = createBoxwoodTextures(7709, -4);
 
   const sapeleDeck = new THREE.MeshStandardMaterial({
     map: deckWood.map,
@@ -347,6 +447,16 @@ export function createMaterialLibrary(): MaterialLibrary {
     map: borderWood.map,
     roughnessMap: borderWood.roughnessMap,
     roughness: 0.58,
+    metalness: 0.02,
+  });
+
+  const sapeleSkirt = new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#7f482f'),
+    map: skirtWood.map,
+    roughnessMap: skirtWood.roughnessMap,
+    bumpMap: skirtWood.bumpMap,
+    bumpScale: 0.12,
+    roughness: 0.54,
     metalness: 0.02,
   });
 
@@ -382,6 +492,7 @@ export function createMaterialLibrary(): MaterialLibrary {
     sapeleDeck,
     sapeleBorder,
     sapeleRim,
+    sapeleSkirt,
     railingFinishes,
     seamAccent: new THREE.LineBasicMaterial({
       color: 0x3b352f,
@@ -395,6 +506,25 @@ export function createMaterialLibrary(): MaterialLibrary {
       roughness: 0.92,
       metalness: 0.0,
     }),
+    boxwoodLight: new THREE.MeshStandardMaterial({
+      map: boxLightTex.map,
+      bumpMap: boxLightTex.bumpMap,
+      bumpScale: 1.15,
+      roughness: 0.86,
+      metalness: 0.0,
+    }),
+    boxwoodDark: new THREE.MeshStandardMaterial({
+      map: boxDarkTex.map,
+      bumpMap: boxDarkTex.bumpMap,
+      bumpScale: 1.15,
+      roughness: 0.9,
+      metalness: 0.0,
+    }),
+    mulch: new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#3b2b20'),
+      roughness: 0.96,
+      metalness: 0.0,
+    }),
     siding: new THREE.MeshStandardMaterial({
       map: sidingTex.map,
       bumpMap: sidingTex.bumpMap,
@@ -406,6 +536,11 @@ export function createMaterialLibrary(): MaterialLibrary {
       color: new THREE.Color('#f3f1ec'),
       roughness: 0.42,
       metalness: 0.02,
+    }),
+    houseRoof: new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#474c52'),
+      roughness: 0.85,
+      metalness: 0.06,
     }),
     foundation: new THREE.MeshStandardMaterial({
       color: new THREE.Color('#8e8a82'),

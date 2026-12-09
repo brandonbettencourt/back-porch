@@ -71,12 +71,12 @@ export const DEFAULT_CONFIG: RailingConfig = {
 };
 
 export const DECK_CONSTANTS = {
-  /** Elevation of top of deck boards above grass lawn (inches) */
-  DECK_Y: 36,
+  /** Elevation of top of deck boards above grass lawn (inches) — 4 risers x 7.2" */
+  DECK_Y: 28.8,
   /** Deck board thickness (5/4 Sapele) */
   DECK_BOARD_THICKNESS: 1.0,
   /** Rim joist / fascia height below deck boards */
-  RIM_HEIGHT: 9.5,
+  RIM_HEIGHT: 9.25,
   /** Structural 4x4 actual dimension */
   POST_SIZE: 3.5,
   /** Guardrail finished top height above deck surface */
@@ -103,10 +103,16 @@ export const DECK_CONSTANTS = {
   SIDE_SPAN: 72,
   /** Clear stair opening width between stair newel post inner faces */
   STAIR_CLEAR_WIDTH: 48,
-  /** Number of stair risers (36 / 5 = 7.2" rise) */
-  STAIR_RISERS: 5,
+  /** Number of stair risers (28.8 / 4 = 7.2" rise, 3 descending treads) */
+  STAIR_RISERS: 4,
   /** Horizontal tread run per step */
   STAIR_TREAD_RUN: 11.0,
   /** Maximum clear gap strictly under 4" IRC sphere rule */
   MAX_CODE_GAP: 3.875,
+  /** Z coordinate of the 5-sided octagonal house bay's center French-door wall */
+  HOUSE_BAY_FRONT_Z: 48.0,
+  /** Half-width of the house bay's center French-door facet */
+  HOUSE_BAY_FRONT_HALF_W: 46.0,
+  /** Z coordinate of freestanding end railing posts P0 and P5 (~2.6" clear of 45° house bay wall, < 4" gap) */
+  END_POST_Z: 0.5,
 } as const;

@@ -39,12 +39,27 @@ export interface PostPlacement {
   baseY: number;
 }
 
+export interface HouseBayData {
+  /** Z of the center French-door wall */
+  frontZ: number;
+  /** Half-width of center French-door wall */
+  frontHalfW: number;
+  /** Z where the 45-degree angled bay walls reach the outer deck side width */
+  outerCornerZ: number;
+  /** Outer side half-width of the 5-sided house bay (matching outer deck edge) */
+  outerHalfW: number;
+  /** Main rear house wall Z behind the 5-sided bay */
+  mainWallZ: number;
+  /** 6 ordered XZ vertices of the 5-sided octagonal house bay (left main -> left corner -> front-left -> front-right -> right corner -> right main) */
+  bayVertices: Vec2[];
+}
+
 export interface DeckGeometryData {
-  /** Post centerline vertices P0..P5 (left wall -> left corner -> front-left -> front-right -> right corner -> right wall) */
+  /** Post centerline vertices P0..P5 (P0 & P5 are freestanding a few inches off the house bay wall) */
   postVertices: Vec2[];
-  /** Outer perimeter of the deck boards (offset outward from postVertices by POST_INSET) */
+  /** Outer perimeter of the deck boards (meeting the 5-sided house bay walls at ends) */
   outerVertices: Vec2[];
-  /** Inner perimeter of the picture-frame border */
+  /** Inner perimeter of the picture-frame border (meeting the 5-sided house bay walls at ends) */
   innerBorderVertices: Vec2[];
   /** Rim joist outer perimeter */
   rimOuterVertices: Vec2[];
@@ -63,6 +78,8 @@ export interface DeckGeometryData {
   stairBottomPostZ: number;
   /** Total house-wall span of outer deck */
   outerHalfWidth: number;
+  /** Matching 5-sided octagonal house bay geometry */
+  houseBay: HouseBayData;
 }
 
 const MITER_RAD = Math.PI / 8; // 22.5 degrees
@@ -73,11 +90,25 @@ function normalize2(v: Vec2): Vec2 {
 }
 
 /**
- * Offsets the 5-sided open polyline (from wall z=0 around bay back to z=0)
- * outward by `offset` inches along each facet's outward normal, preserving exact
- * 135-degree mitered corners and keeping start/end flush with the house wall (z=0).
+ * Evaluates the Z coordinate of the 45-degree angled house bay wall for a given |x|
+ * (where |x| >= HOUSE_BAY_FRONT_HALF_W).
  */
-export function offsetBayPolyline(basePts: Vec2[], offset: number): Vec2[] {
+export function getHouseBayWallZ(absX: number): number {
+  const { HOUSE_BAY_FRONT_Z, HOUSE_BAY_FRONT_HALF_W } = DECK_CONSTANTS;
+  if (absX <= HOUSE_BAY_FRONT_HALF_W) return HOUSE_BAY_FRONT_Z;
+  return HOUSE_BAY_FRONT_Z - (absX - HOUSE_BAY_FRONT_HALF_W);
+}
+
+/**
+ * Offsets the 5-sided open polyline outward by `offset` inches along each facet's outward normal,
+ * preserving exact 135-degree mitered corners. When `trimToHouseBay` is true, start and end
+ * points extend cleanly to intersect the 45-degree angled house bay wall.
+ */
+export function offsetBayPolyline(
+  basePts: Vec2[],
+  offset: number,
+  trimToHouseBay = false
+): Vec2[] {
   const n = basePts.length; // 6 points, 5 facets
   const normals: Vec2[] = [];
   for (let i = 0; i < n - 1; i++) {
@@ -88,10 +119,10 @@ export function offsetBayPolyline(basePts: Vec2[], offset: number): Vec2[] {
   }
 
   const out: Vec2[] = [];
-  // P0 at house wall z=0: shift purely along facet 0 normal (-1, 0)
+  const x0 = basePts[0].x + normals[0].x * offset;
   out.push({
-    x: basePts[0].x + normals[0].x * offset,
-    z: basePts[0].z + normals[0].z * offset,
+    x: x0,
+    z: trimToHouseBay ? getHouseBayWallZ(Math.abs(x0)) : basePts[0].z + normals[0].z * offset,
   });
 
   // Interior vertices P1..P4: intersect adjacent offset lines along bisector
@@ -107,42 +138,77 @@ export function offsetBayPolyline(basePts: Vec2[], offset: number): Vec2[] {
     });
   }
 
-  // P5 at house wall z=0: shift purely along facet 4 normal (+1, 0)
+  const x5 = basePts[n - 1].x + normals[n - 2].x * offset;
   out.push({
-    x: basePts[n - 1].x + normals[n - 2].x * offset,
-    z: basePts[n - 1].z + normals[n - 2].z * offset,
+    x: x5,
+    z: trimToHouseBay
+      ? getHouseBayWallZ(Math.abs(x5))
+      : basePts[n - 1].z + normals[n - 2].z * offset,
   });
 
   return out;
 }
 
 export function computeDeckLayout(): DeckGeometryData {
-  const { FRONT_SPAN, SIDE_SPAN, POST_INSET, PICTURE_FRAME_WIDTH, STAIR_CLEAR_WIDTH, POST_SIZE, STAIR_RISERS, STAIR_TREAD_RUN } =
-    DECK_CONSTANTS;
+  const {
+    FRONT_SPAN,
+    SIDE_SPAN,
+    POST_INSET,
+    PICTURE_FRAME_WIDTH,
+    STAIR_CLEAR_WIDTH,
+    POST_SIZE,
+    STAIR_RISERS,
+    STAIR_TREAD_RUN,
+    HOUSE_BAY_FRONT_Z,
+    HOUSE_BAY_FRONT_HALF_W,
+    END_POST_Z,
+  } = DECK_CONSTANTS;
 
   const halfFront = FRONT_SPAN / 2; // 48"
   const diagProj = SIDE_SPAN * Math.SQRT1_2; // 50.9117"
   const halfWidth = halfFront + diagProj; // 98.9117"
   const frontPostZ = SIDE_SPAN + diagProj; // 122.9117"
 
-  // Post centerline vertices P0..P5 (going left wall -> around front -> right wall)
+  // Post centerline vertices P0..P5:
+  // P0 and P5 are freestanding a few inches clear of the 45° house bay wall (< 4" code gap)
   const postVertices: Vec2[] = [
-    { x: -halfWidth, z: 0 },
+    { x: -halfWidth, z: END_POST_Z },
     { x: -halfWidth, z: SIDE_SPAN },
     { x: -halfFront, z: frontPostZ },
     { x: halfFront, z: frontPostZ },
     { x: halfWidth, z: SIDE_SPAN },
-    { x: halfWidth, z: 0 },
+    { x: halfWidth, z: END_POST_Z },
   ];
 
-  // Outer edge of deck boards (offset outward by POST_INSET = 2.5")
-  const outerVertices = offsetBayPolyline(postVertices, POST_INSET);
-  // Inner edge of picture-frame border (offset inward by PICTURE_FRAME_WIDTH from outer)
-  const innerBorderVertices = offsetBayPolyline(postVertices, POST_INSET - PICTURE_FRAME_WIDTH);
-  // Rim joist sits slightly recessed behind the outer half of the 4x4 posts so post shafts
-  // extend down past the deck rim joist cleanly
-  const rimOuterVertices = offsetBayPolyline(postVertices, -0.75);
-  const rimInnerVertices = offsetBayPolyline(postVertices, -2.5);
+  // Outer deck perimeter, picture-frame border, and rim joists trim cleanly to the 45° house bay walls
+  const outerVertices = offsetBayPolyline(postVertices, POST_INSET, true);
+  const innerBorderVertices = offsetBayPolyline(
+    postVertices,
+    POST_INSET - PICTURE_FRAME_WIDTH,
+    true
+  );
+  const rimOuterVertices = offsetBayPolyline(postVertices, -0.75, true);
+  const rimInnerVertices = offsetBayPolyline(postVertices, -2.5, true);
+
+  const outerHalfWidth = Math.abs(outerVertices[0].x);
+  const outerCornerZ = getHouseBayWallZ(outerHalfWidth);
+  const mainWallZ = outerCornerZ - 54;
+
+  const houseBay: HouseBayData = {
+    frontZ: HOUSE_BAY_FRONT_Z,
+    frontHalfW: HOUSE_BAY_FRONT_HALF_W,
+    outerCornerZ,
+    outerHalfW: outerHalfWidth,
+    mainWallZ,
+    bayVertices: [
+      { x: -outerHalfWidth, z: mainWallZ },
+      { x: -outerHalfWidth, z: outerCornerZ },
+      { x: -HOUSE_BAY_FRONT_HALF_W, z: HOUSE_BAY_FRONT_Z },
+      { x: HOUSE_BAY_FRONT_HALF_W, z: HOUSE_BAY_FRONT_Z },
+      { x: outerHalfWidth, z: outerCornerZ },
+      { x: outerHalfWidth, z: mainWallZ },
+    ],
+  };
 
   const facetNames = [
     'Left Return',
@@ -180,7 +246,7 @@ export function computeDeckLayout(): DeckGeometryData {
   const stairHalfCenter = STAIR_CLEAR_WIDTH / 2 + POST_SIZE / 2; // 24 + 1.75 = 25.75"
   const stairLeftX = -stairHalfCenter;
   const stairRightX = stairHalfCenter;
-  const numTreads = STAIR_RISERS - 1; // 4 treads descending to landing
+  const numTreads = STAIR_RISERS - 1; // 3 treads descending to landing
   const stairBottomPostZ = frontOuterZ + numTreads * STAIR_TREAD_RUN - POST_SIZE / 2;
 
   return {
@@ -195,7 +261,8 @@ export function computeDeckLayout(): DeckGeometryData {
     stairLeftX,
     stairRightX,
     stairBottomPostZ,
-    outerHalfWidth: Math.abs(outerVertices[0].x),
+    outerHalfWidth,
+    houseBay,
   };
 }
 
