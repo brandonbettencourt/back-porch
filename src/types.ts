@@ -72,11 +72,11 @@ export interface CodeComplianceMetrics {
   compliant: boolean;
 }
 
-/** Baseline representing the current existing porch (Monterey White, proud posts, standard caps, 1-3/8" spindles, flat bottom rail) */
+/** Baseline representing the current existing porch (Monterey White, square 4x4 posts, proud standard caps, 1-3/8" spindles, flat bottom rail) */
 export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   railingStyle: 'proud-posts',
   postCapStyle: 'standard',
-  postOrientation: 'bisected',
+  postOrientation: 'square',
   stairNewelTreatment: 'proud-step-down',
   capWidth: 4.5,
   capCrownAndKerfs: true,
@@ -86,11 +86,11 @@ export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   finish: 'warm-cream',
 };
 
-/** Proposed upgrade preset (Monterey White, continuous crowned cap rail, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
+/** Proposed upgrade preset (Monterey White, square 4x4 posts, continuous crowned cap rail, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
 export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   railingStyle: 'continuous-cap',
   postCapStyle: 'standard',
-  postOrientation: 'bisected',
+  postOrientation: 'square',
   stairNewelTreatment: 'proud-step-down',
   capWidth: 4.5,
   capCrownAndKerfs: true,
@@ -129,22 +129,22 @@ export const DECK_CONSTANTS = {
   POST_INSET: 2.5,
   /** Width of picture-frame border boards */
   PICTURE_FRAME_WIDTH: 5.5,
-  /** Center front facet length along post centerline (7' 6" — calibrated to 14' interior room / 15' 1" exterior bay) */
-  FRONT_SPAN: 90,
-  /** Side and angled facet lengths along post centerline (~5' 1" — calibrated to 15' 1" exterior bay width) */
-  SIDE_SPAN: 60.8,
+  /** Center front facet length along post centerline (7' 4" — calibrated to 14' interior room w/ 2x4 walls = 14' 10" ext) */
+  FRONT_SPAN: 88,
+  /** Side and angled facet lengths along post centerline (5' 0" — calibrated to 178" / 14' 10" exterior bay width) */
+  SIDE_SPAN: 60.1,
   /** Clear stair opening width spanning the entire front octagonal face between corner posts P2 and P3 */
-  STAIR_CLEAR_WIDTH: 86.5,
+  STAIR_CLEAR_WIDTH: 84.5,
   /** Number of stair risers (21.6 / 3 = 7.2" rise, 2 descending treads) */
   STAIR_RISERS: 3,
   /** Horizontal tread run per step */
   STAIR_TREAD_RUN: 11.0,
   /** Maximum clear gap strictly under 4" IRC sphere rule */
   MAX_CODE_GAP: 3.875,
-  /** Z coordinate of the 5-sided octagonal house bay's center French-door wall (~5' 2" clear deck depth) */
-  HOUSE_BAY_FRONT_Z: 42.0,
-  /** Half-width of the house bay's center French-door facet (83" exterior = 6' French doors + casings) */
-  HOUSE_BAY_FRONT_HALF_W: 41.5,
-  /** Z coordinate of freestanding end railing posts P0 and P5 (~2.65" clear of 45° house bay wall, < 4" gap) */
+  /** Z coordinate of the 5-sided octagonal house bay's center French-door wall (~5' 1" clear deck depth) */
+  HOUSE_BAY_FRONT_Z: 41.5,
+  /** Half-width of the house bay's center French-door facet (82" exterior = French doors + casings) */
+  HOUSE_BAY_FRONT_HALF_W: 41.0,
+  /** Z coordinate of freestanding end railing posts P0 and P5 (~2.3" clear of 45° house bay wall, < 4" gap) */
   END_POST_Z: 1.0,
 } as const;

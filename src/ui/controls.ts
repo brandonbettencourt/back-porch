@@ -8,7 +8,6 @@ import {
   type FinishOption,
   type OvalOrientation,
   type PostCapStyle,
-  type PostOrientation,
   type RailingConfig,
   type RailingStyle,
   type StairNewelTreatment,
@@ -120,7 +119,6 @@ export function initControls(
     setRadioValue('railingStyle', state.railingStyle);
     setRadioValue('postCapStyle', state.postCapStyle);
     setRadioValue('stairNewelTreatment', state.stairNewelTreatment);
-    setRadioValue('postOrientation', state.postOrientation);
     setRadioValue('ovalOrientation', state.ovalOrientation);
     setRadioValue('bottomRailProfile', state.bottomRailProfile);
     setRadioValue('finish', state.finish);
@@ -165,9 +163,6 @@ export function initControls(
   });
   wireRadioGroup<StairNewelTreatment>('stairNewelTreatment', (v) => {
     state.stairNewelTreatment = v;
-  });
-  wireRadioGroup<PostOrientation>('postOrientation', (v) => {
-    state.postOrientation = v;
   });
   wireRadioGroup<OvalOrientation>('ovalOrientation', (v) => {
     state.ovalOrientation = v;
