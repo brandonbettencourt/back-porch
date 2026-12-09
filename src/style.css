@@ -900,7 +900,7 @@ input[type='checkbox'][switch]:focus-visible {
 }
 
 .swatch-cream {
-  background: linear-gradient(145deg, #f3ece0 0%, #e1d4be 100%);
+  background: linear-gradient(145deg, #f2efde 0%, #e1dcc2 100%);
 }
 
 .swatch-sapele {

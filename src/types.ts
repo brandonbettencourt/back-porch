@@ -8,6 +8,7 @@ export type BalusterProfileId =
   | 'square-1-5-8'
   | 'square-1-3-4'
   | 'square-2-0'
+  | 'ms-designer-3'
   | 'square-2-1-2'
   | 'oval-2x3';
 export type OvalOrientation = 'wide-out' | 'narrow-out';
@@ -45,8 +46,17 @@ export interface BalusterSpec {
   /** Widest urn/vase belly diameter along minor axis (inches) */
   bellyMinor: number;
   isOval: boolean;
+  /** Optional explicit top/bottom square flat heights (inches), e.g., 6" flats on Vintage Woodworks D328 */
+  topBlockHeight?: number;
+  bottomBlockHeight?: number;
   /** Style variant for lathe silhouette */
-  latheVariant: 'plain-square' | 'colonial-vase' | 'colonial' | 'estate' | 'oval-colonial';
+  latheVariant:
+    | 'plain-square'
+    | 'colonial-vase'
+    | 'colonial'
+    | 'ms-designer'
+    | 'estate'
+    | 'oval-colonial';
 }
 
 export interface CodeComplianceMetrics {
@@ -62,7 +72,7 @@ export interface CodeComplianceMetrics {
   compliant: boolean;
 }
 
-/** Baseline representing the current existing porch (proud posts, standard caps, 1-3/8" spindles, flat bottom rail) */
+/** Baseline representing the current existing porch (Monterey White, proud posts, standard caps, 1-3/8" spindles, flat bottom rail) */
 export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   railingStyle: 'proud-posts',
   postCapStyle: 'standard',
@@ -73,10 +83,10 @@ export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   balusterProfile: 'square-1-3-8-turned',
   ovalOrientation: 'wide-out',
   bottomRailProfile: 'flat',
-  finish: 'crisp-white',
+  finish: 'warm-cream',
 };
 
-/** Proposed upgrade preset (continuous crowned cap rail, fuller 1-3/4" Colonial balusters, 12° water-shedding bottom rail) */
+/** Proposed upgrade preset (Monterey White, continuous crowned cap rail, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
 export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   railingStyle: 'continuous-cap',
   postCapStyle: 'standard',
@@ -84,21 +94,21 @@ export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   stairNewelTreatment: 'proud-step-down',
   capWidth: 4.5,
   capCrownAndKerfs: true,
-  balusterProfile: 'square-1-3-4',
+  balusterProfile: 'ms-designer-3',
   ovalOrientation: 'wide-out',
   bottomRailProfile: 'crowned-12',
-  finish: 'crisp-white',
+  finish: 'warm-cream',
 };
 
 export const DEFAULT_CONFIG: RailingConfig = { ...UPGRADE_PROPOSAL_CONFIG };
 
 export const DECK_CONSTANTS = {
-  /** Elevation of top of deck boards above grass lawn (inches) — 4 risers x 7.2" */
-  DECK_Y: 28.8,
+  /** Elevation of top of deck boards above grass lawn (inches) — 3 risers x 7.2" (~21.6") */
+  DECK_Y: 21.6,
   /** Deck board thickness (5/4 Sapele) */
   DECK_BOARD_THICKNESS: 1.0,
   /** Rim joist / fascia height below deck boards */
-  RIM_HEIGHT: 9.25,
+  RIM_HEIGHT: 7.5,
   /** Structural 4x4 actual dimension */
   POST_SIZE: 3.5,
   /** Guardrail finished top height above deck surface */
@@ -119,22 +129,22 @@ export const DECK_CONSTANTS = {
   POST_INSET: 2.5,
   /** Width of picture-frame border boards */
   PICTURE_FRAME_WIDTH: 5.5,
-  /** Center front facet length along post centerline (~8 ft) */
-  FRONT_SPAN: 96,
-  /** Side and angled facet lengths along post centerline (~6 ft) */
-  SIDE_SPAN: 72,
+  /** Center front facet length along post centerline (7 ft — shrunk 1 ft) */
+  FRONT_SPAN: 84,
+  /** Side and angled facet lengths along post centerline (5 ft — shrunk 1 ft) */
+  SIDE_SPAN: 60,
   /** Clear stair opening width between stair newel post inner faces */
   STAIR_CLEAR_WIDTH: 48,
-  /** Number of stair risers (28.8 / 4 = 7.2" rise, 3 descending treads) */
-  STAIR_RISERS: 4,
+  /** Number of stair risers (21.6 / 3 = 7.2" rise, 2 descending treads) */
+  STAIR_RISERS: 3,
   /** Horizontal tread run per step */
   STAIR_TREAD_RUN: 11.0,
   /** Maximum clear gap strictly under 4" IRC sphere rule */
   MAX_CODE_GAP: 3.875,
   /** Z coordinate of the 5-sided octagonal house bay's center French-door wall */
-  HOUSE_BAY_FRONT_Z: 48.0,
+  HOUSE_BAY_FRONT_Z: 40.0,
   /** Half-width of the house bay's center French-door facet */
-  HOUSE_BAY_FRONT_HALF_W: 46.0,
+  HOUSE_BAY_FRONT_HALF_W: 40.0,
   /** Z coordinate of freestanding end railing posts P0 and P5 (~2.6" clear of 45° house bay wall, < 4" gap) */
-  END_POST_Z: 0.5,
+  END_POST_Z: 1.0,
 } as const;

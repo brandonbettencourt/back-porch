@@ -470,11 +470,12 @@ export function createMaterialLibrary(): MaterialLibrary {
       metalness: 0.02,
     }),
     'warm-cream': new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#ede4d3'),
+      // Exact Benjamin Moore Monterey White (HC-27): RGB(233, 229, 208) -> #E9E5D0
+      color: new THREE.Color('#e9e5d0'),
       roughnessMap: satinMaps.roughnessMap,
       bumpMap: satinMaps.bumpMap,
       bumpScale: 0.035,
-      roughness: 0.37,
+      roughness: 0.36,
       metalness: 0.02,
     }),
     'natural-sapele': new THREE.MeshStandardMaterial({
@@ -533,7 +534,7 @@ export function createMaterialLibrary(): MaterialLibrary {
       metalness: 0.02,
     }),
     houseTrim: new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#f3f1ec'),
+      color: new THREE.Color('#eae6d4'),
       roughness: 0.42,
       metalness: 0.02,
     }),

@@ -462,16 +462,16 @@ function buildSideBoxwoods(
   for (const side of [-1, 1]) {
     const sideX = side * (layout.outerHalfWidth + 19);
     // 1. Large dense mature boxwoods along the perpendicular side return (from house bay corner to corner V1/V4)
-    const sideZs = [-18, 4, 26, 48, 70];
+    const sideZs = [-16, 4, 24, 42, 58];
     for (let i = 0; i < sideZs.length; i++) {
       const z = sideZs[i];
-      const hScale = i === 0 ? 1.05 : i === sideZs.length - 1 ? 0.96 : 1.0;
+      const hScale = i === 0 ? 1.04 : i === sideZs.length - 1 ? 0.94 : 1.0;
       shrubs.push({
-        x: sideX + (rand() - 0.5) * 4,
-        z: z + (rand() - 0.5) * 3,
-        radiusX: (17 + rand() * 3.5) * hScale,
-        radiusY: (16.5 + rand() * 3.0) * hScale, // ~33-38" tall mature boxwood!
-        radiusZ: (18 + rand() * 3.5) * hScale,
+        x: sideX + (rand() - 0.5) * 3.5,
+        z: z + (rand() - 0.5) * 2.5,
+        radiusX: (16 + rand() * 3.0) * hScale,
+        radiusY: (13.5 + rand() * 2.4) * hScale, // ~27-32" mature boxwoods framing the lower ~22" porch!
+        radiusZ: (16.5 + rand() * 3.0) * hScale,
       });
     }
 
@@ -483,18 +483,18 @@ function buildSideBoxwoods(
     const normalZ = Math.SQRT1_2;
 
     const diagTs = [0.22, 0.52, 0.78];
-    const diagScales = [0.95, 0.86, 0.72];
+    const diagScales = [0.92, 0.84, 0.70];
     for (let i = 0; i < diagTs.length; i++) {
       const t = diagTs[i];
       const sc = diagScales[i];
-      const bx = diagStart.x + (diagEnd.x - diagStart.x) * t + normalX * (16.5 * sc + 3);
-      const bz = diagStart.z + (diagEnd.z - diagStart.z) * t + normalZ * (16.5 * sc + 3);
+      const bx = diagStart.x + (diagEnd.x - diagStart.x) * t + normalX * (15 * sc + 3);
+      const bz = diagStart.z + (diagEnd.z - diagStart.z) * t + normalZ * (15 * sc + 3);
       shrubs.push({
-        x: bx + (rand() - 0.5) * 3,
-        z: bz + (rand() - 0.5) * 3,
-        radiusX: (16 + rand() * 2.5) * sc,
-        radiusY: (15.5 + rand() * 2.5) * sc,
-        radiusZ: (16 + rand() * 2.5) * sc,
+        x: bx + (rand() - 0.5) * 2.5,
+        z: bz + (rand() - 0.5) * 2.5,
+        radiusX: (15 + rand() * 2.2) * sc,
+        radiusY: (13 + rand() * 2.0) * sc,
+        radiusZ: (15 + rand() * 2.2) * sc,
       });
     }
 
@@ -933,13 +933,13 @@ function buildOctagonalHouseFacade(
   root.add(mainTrim);
 
   // 3. Large Centered French Patio Door on the Bay's Center Front Wall (z = houseBay.frontZ)
-  const doorW = 72;
+  const doorW = 64;
   const doorH = 82;
   const doorBaseY = DECK_Y + 0.8;
   const doorZ = houseBay.frontZ;
 
   const casingMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(doorW + 9, doorH + 6, 2.4),
+    new THREE.BoxGeometry(doorW + 8, doorH + 6, 2.4),
     materials.houseTrim
   );
   casingMesh.position.set(0, doorBaseY + doorH / 2 + 2, doorZ + 0.8);
@@ -955,7 +955,7 @@ function buildOctagonalHouseFacade(
   root.add(glassMesh);
 
   const centerStile = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, doorH - 2, 2.4),
+    new THREE.BoxGeometry(3.4, doorH - 2, 2.4),
     materials.houseTrim
   );
   centerStile.position.set(0, doorBaseY + doorH / 2, doorZ + 1.55);
@@ -981,24 +981,24 @@ function buildOctagonalHouseFacade(
       new THREE.BoxGeometry(1.0, 6.5, 2.2),
       materials.brass
     );
-    handle.position.set(side * 4.5, doorBaseY + 37, doorZ + 2.7);
+    handle.position.set(side * 4.2, doorBaseY + 37, doorZ + 2.7);
     root.add(handle);
 
     // Exterior brass sconce mounted on the narrow trim pier flanking the French doors
-    const sx = side * 42.5;
+    const sx = side * 36.5;
     const sy = doorBaseY + 64;
     const backplate = new THREE.Mesh(
-      new THREE.BoxGeometry(3.8, 8.5, 1.4),
+      new THREE.BoxGeometry(3.6, 8.2, 1.4),
       materials.brass
     );
     backplate.position.set(sx, sy, doorZ + 1.2);
     root.add(backplate);
 
     const lantern = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.8, 2.1, 8.2, 6),
+      new THREE.CylinderGeometry(2.6, 2.0, 7.8, 6),
       materials.brass
     );
-    lantern.position.set(sx, sy - 1.2, doorZ + 4.3);
+    lantern.position.set(sx, sy - 1.2, doorZ + 4.1);
     root.add(lantern);
   }
   for (let row = 1; row <= 3; row++) {
@@ -1012,16 +1012,16 @@ function buildOctagonalHouseFacade(
   }
 
   // 4. Large Tall Matching Windows on the Two 45-Degree Adjacent Octagonal Bay Walls!
-  //    These span almost the full 78" angled walls, leaving only narrow corner trim casings
+  //    These span almost the full 66" angled walls, leaving only narrow corner trim casings
   //    between the French doors and adjacent windows.
   const tallWinH = 74;
   const tallWinBaseY = doorBaseY + 8;
-  addBayWindowOnFacet(root, bv[1], bv[2], 56, tallWinH, tallWinBaseY, materials);
-  addBayWindowOnFacet(root, bv[3], bv[4], 56, tallWinH, tallWinBaseY, materials);
+  addBayWindowOnFacet(root, bv[1], bv[2], 46, tallWinH, tallWinBaseY, materials);
+  addBayWindowOnFacet(root, bv[3], bv[4], 46, tallWinH, tallWinBaseY, materials);
 
   // 5. Flanking Tall Windows on the Two Perpendicular Side Facets of the 5-Sided House Bay
-  addBayWindowOnFacet(root, bv[0], bv[1], 32, tallWinH, tallWinBaseY, materials);
-  addBayWindowOnFacet(root, bv[4], bv[5], 32, tallWinH, tallWinBaseY, materials);
+  addBayWindowOnFacet(root, bv[0], bv[1], 28, tallWinH, tallWinBaseY, materials);
+  addBayWindowOnFacet(root, bv[4], bv[5], 28, tallWinH, tallWinBaseY, materials);
 
   // 6. Concrete Pier Footings beneath all structural 4x4 posts
   const pierGeo = new THREE.CylinderGeometry(4.0, 4.6, 2.0, 18);

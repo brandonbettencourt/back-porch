@@ -75,6 +75,21 @@ export const BALUSTER_SPECS: Record<BalusterProfileId, BalusterSpec> = {
     isOval: false,
     latheVariant: 'colonial',
   },
+  'ms-designer-3': {
+    id: 'ms-designer-3',
+    label: 'MS-Designer 3" (2-1/4" actual — Vintage Woodworks)',
+    shortLabel: '2-1/4" × 2-1/4" (MS-Designer)',
+    blockMajor: 2.25,
+    blockMinor: 2.25,
+    neckMajor: 1.25,
+    neckMinor: 1.25,
+    bellyMajor: 2.12,
+    bellyMinor: 2.12,
+    isOval: false,
+    topBlockHeight: 6.0,
+    bottomBlockHeight: 6.0,
+    latheVariant: 'ms-designer',
+  },
   'square-2-1-2': {
     id: 'square-2-1-2',
     label: '2-1/2" Square Turned (Estate)',
@@ -199,7 +214,39 @@ function sampleTurnedProfile(
   type KeyPt = [number, number];
   let keys: KeyPt[];
 
-  if (variant === 'estate') {
+  if (variant === 'ms-designer') {
+    // Vintage Woodworks 3" MS-Designer (2-1/4" actual, 15-3/4" turning between 6" top/bottom blocks):
+    // Signature crisp stepped collar transitions, deep symmetrical coves, double beaded center rings,
+    // and bold architectural urn/spool swelling
+    keys = [
+      [0.0, 0.96],
+      [0.025, 0.98],
+      [0.055, 0.72], // crisp lower pommel cove
+      [0.085, 0.90], // stepped lower architectural ring
+      [0.115, 0.70],
+      [0.155, nr], // lower narrowest neck (1.25")
+      [0.195, mid(nr, br, 0.35)],
+      [0.24, mid(nr, br, 0.80)],
+      [0.29, br], // bold lower urn swell
+      [0.345, br * 0.97],
+      [0.40, mid(nr, br, 0.62)],
+      [0.445, mid(nr, br, 0.36)],
+      [0.475, mid(nr, br, 0.72)], // lower center astragal collar
+      [0.50, mid(nr, br, 0.44)], // crisp center groove
+      [0.525, mid(nr, br, 0.72)], // upper center astragal collar
+      [0.555, mid(nr, br, 0.36)],
+      [0.615, mid(nr, br, 0.68)], // upper symmetrical spool swell
+      [0.675, mid(nr, br, 0.86)],
+      [0.735, mid(nr, br, 0.48)],
+      [0.79, nr + 0.03],
+      [0.835, nr], // upper narrowest neck (1.25")
+      [0.875, 0.70],
+      [0.91, 0.90], // stepped upper architectural ring
+      [0.945, 0.72],
+      [0.975, 0.98],
+      [1.0, 0.96],
+    ];
+  } else if (variant === 'estate') {
     // Rich Estate profile: bolder double astragal rings, deep scotia coves, fuller urn belly
     keys = [
       [0.0, 0.96],
@@ -355,9 +402,13 @@ export function createBalusterGeometry(
   const rx = blockAlongRail / 2;
   const rz = blockDepth / 2;
 
-  // Square/rectangular top and bottom blocks (~16% bottom, ~14% top, clamped nicely)
-  const bottomBlockH = Math.min(4.75, Math.max(3.0, height * 0.17));
-  const topBlockH = Math.min(4.0, Math.max(2.6, height * 0.14));
+  // Square/rectangular top and bottom blocks (use exact manufacturer flat heights when specified)
+  const bottomBlockH = spec.bottomBlockHeight
+    ? Math.min(spec.bottomBlockHeight, height * 0.28)
+    : Math.min(4.75, Math.max(3.0, height * 0.17));
+  const topBlockH = spec.topBlockHeight
+    ? Math.min(spec.topBlockHeight, height * 0.28)
+    : Math.min(4.0, Math.max(2.6, height * 0.14));
   const pommelH = 0.55;
 
   const latheBottomY = bottomBlockH + pommelH * 0.4;

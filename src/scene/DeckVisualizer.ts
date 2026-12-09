@@ -124,37 +124,37 @@ export class DeckVisualizer {
     this.scene.add(staticEnv);
 
     // 6. Camera Presets tuned to the exact 5-sided half-octagon & bay house coordinates
-    const p3 = this.layout.postVertices[3]; // Front-right 135-degree vertex (48, 122.9)
-    const deckY = DECK_CONSTANTS.DECK_Y; // 28.8"
-    const railTopY = deckY + DECK_CONSTANTS.RAIL_HEIGHT; // 64.8"
+    const p3 = this.layout.postVertices[3]; // Front-right 135-degree vertex (42, 102.4)
+    const deckY = DECK_CONSTANTS.DECK_Y; // 21.6"
+    const railTopY = deckY + DECK_CONSTANTS.RAIL_HEIGHT; // 57.6"
 
     this.cameraPresets = {
       yard: {
         id: 'yard',
         label: 'Yard Eye-Level View',
-        position: new THREE.Vector3(114, 58, 286),
-        target: new THREE.Vector3(0, 48, 66),
+        position: new THREE.Vector3(100, 52, 248),
+        target: new THREE.Vector3(0, 42, 54),
         fov: 42,
       },
       'on-deck': {
         id: 'on-deck',
         label: 'On-Deck Perspective',
-        position: new THREE.Vector3(-42, deckY + 56, 72),
-        target: new THREE.Vector3(44, deckY + 24, 122),
+        position: new THREE.Vector3(-34, deckY + 54, 60),
+        target: new THREE.Vector3(38, deckY + 24, 104),
         fov: 46,
       },
       'corner-miter': {
         id: 'corner-miter',
         label: 'Close-Up: Octagonal Corner Miter & Post Joint',
-        position: new THREE.Vector3(p3.x + 28, railTopY + 13, p3.z + 29),
+        position: new THREE.Vector3(p3.x + 27, railTopY + 13, p3.z + 28),
         target: new THREE.Vector3(p3.x, railTopY - 2, p3.z),
         fov: 36,
       },
       plan: {
         id: 'plan',
         label: 'Top-Down Plan View',
-        position: new THREE.Vector3(0, 560, 72),
-        target: new THREE.Vector3(0, deckY, 70),
+        position: new THREE.Vector3(0, 490, 58),
+        target: new THREE.Vector3(0, deckY, 56),
         fov: 25,
       },
     };
