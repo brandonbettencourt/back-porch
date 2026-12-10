@@ -23,6 +23,7 @@ import {
 } from '../geometry/balusterProfiles';
 import {
   createPostCapGeometry,
+  createRailMountedFinialGeometry,
   getBottomRailProfile,
   getContinuousCapRailProfile,
   getMoldedTopRailProfile,
@@ -167,15 +168,47 @@ export function buildRailingSystem(
   const zTopStairPost = layout.frontPostZ;
   const zStairElbow = zTopStairPost + halfCap * Math.tan(Math.PI / 8) + 1.6;
   const zBotStairStart = layout.stairBottomPostZ - POST_SIZE / 2;
+  const proudBotHalf = (proudStairPosts ? config.proudPostSize : POST_SIZE) / 2;
   // Measure bottom proud stair newel reveal from the exact height where the raked rail meets its back face
-  const bottomStairRailHitTopY = railTopY - Math.max(0, zBotStairStart - zTopStairPost) * stairSlope;
+  const bottomStairRailHitTopY =
+    railTopY - Math.max(0, layout.stairBottomPostZ - proudBotHalf - zTopStairPost) * stairSlope;
   // In Continuous Return mode, rake runs strictly from zStairElbow to zBotStairStart
   const bottomStairCapBottomY = capBottomY - Math.max(0, zBotStairStart - zStairElbow) * stairSlope;
 
-  // Shared post cap geometry (created once if any post is proud)
-  const postCapGeo = trackGeo(createPostCapGeometry(config.postCapStyle));
+  const getEffectivePostWidth = (post: PostPlacement): number => {
+    if (post.kind === 'wall' || post.kind === 'corner') {
+      return !isContinuousCap ? config.proudPostSize : POST_SIZE;
+    }
+    return proudStairPosts ? config.proudPostSize : POST_SIZE;
+  };
 
-  // 2. Build all bare 3.5" x 3.5" structural 4x4 posts extending all the way down to piers
+  // Shared post cap geometry (sized cleanly to either 3.5" bare 4x4 or 5.5" boxed sleeve)
+  const postCapGeo = trackGeo(createPostCapGeometry(config.postCapStyle, config.proudPostSize));
+
+  const addPostBox = (
+    w: number,
+    h: number,
+    x: number,
+    yCenter: number,
+    z: number,
+    rotY: number
+  ) => {
+    if (h <= 0.01) return;
+    const g = trackGeo(new THREE.BoxGeometry(w, h, w));
+    const uv = g.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, uv.getX(i) * (w / 8.75), uv.getY(i) * (h / 32));
+    }
+    uv.needsUpdate = true;
+    const m = new THREE.Mesh(g, mat);
+    m.position.set(x, yCenter, z);
+    m.rotation.y = rotY;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    group.add(m);
+  };
+
+  // 2. Build all structural 4x4 posts (bare 3.5" throughout, or sleeved to 5.5" box newel above deck)
   for (const post of posts) {
     let topY: number;
     let hasCap = false;
@@ -208,21 +241,31 @@ export function buildRailingSystem(
       }
     }
 
-    const postH = topY - post.baseY;
-    const pGeo = trackGeo(new THREE.BoxGeometry(POST_SIZE, postH, POST_SIZE));
-    // Scale UVs along vertical shaft so wood grain runs vertically when Sapele is selected
-    const uv = pGeo.getAttribute('uv');
-    for (let i = 0; i < uv.count; i++) {
-      uv.setXY(i, uv.getX(i) * 0.4, uv.getY(i) * (postH / 32));
-    }
-    uv.needsUpdate = true;
+    const effW = getEffectivePostWidth(post);
+    const isSleeved = effW > POST_SIZE + 0.05;
 
-    const pMesh = new THREE.Mesh(pGeo, mat);
-    pMesh.position.set(post.pos.x, post.baseY + postH / 2, post.pos.z);
-    pMesh.rotation.y = post.rotationY;
-    pMesh.castShadow = true;
-    pMesh.receiveShadow = true;
-    group.add(pMesh);
+    if (!isSleeved) {
+      const postH = topY - post.baseY;
+      addPostBox(POST_SIZE, postH, post.pos.x, post.baseY + postH / 2, post.pos.z, post.rotationY);
+    } else if (post.kind === 'stair-bottom') {
+      // Bottom stair newel sits on landing pad: full-height 5.5" box sleeve + base trim plinth
+      const postH = topY - post.baseY;
+      addPostBox(effW, postH, post.pos.x, post.baseY + postH / 2, post.pos.z, post.rotationY);
+      addPostBox(effW + 0.6, 3.2, post.pos.x, post.baseY + 1.6, post.pos.z, post.rotationY);
+      addPostBox(effW + 0.32, 0.4, post.pos.x, post.baseY + 3.4, post.pos.z, post.rotationY);
+    } else {
+      // Deck perimeter / upper stair post: existing bare 3.5" 4x4 stays exposed below the deck,
+      // while the 5.5" boxed trim sleeve + 6.1" base plinth sits on top of the deck boards
+      // (showing the real-world edge overhang & below-deck step-in trade-off)
+      const lowerH = DECK_Y - post.baseY;
+      addPostBox(POST_SIZE, lowerH, post.pos.x, post.baseY + lowerH / 2, post.pos.z, post.rotationY);
+
+      const upperH = topY - DECK_Y;
+      addPostBox(effW, upperH, post.pos.x, DECK_Y + upperH / 2, post.pos.z, post.rotationY);
+      // Classic boxed-newel base plinth collar resting on Sapele picture-frame decking
+      addPostBox(effW + 0.6, 3.2, post.pos.x, DECK_Y + 1.6, post.pos.z, post.rotationY);
+      addPostBox(effW + 0.32, 0.4, post.pos.x, DECK_Y + 3.4, post.pos.z, post.rotationY);
+    }
 
     if (hasCap) {
       const capMesh = new THREE.Mesh(postCapGeo, mat);
@@ -335,16 +378,21 @@ export function buildRailingSystem(
     const negT: Vec2 = { x: -T.x, z: -T.z };
     const N: Vec2 = { x: -T.z, z: T.x };
 
+    const startPostW = getEffectivePostWidth(span.startPost);
+    const endPostW = getEffectivePostWidth(span.endPost);
+
     // Safe rail embed start/end so between-post rails never leave angled wedge gaps
     const startRailEmbed = computeSafeRailEmbedOffset(
       span.startPost.rotationY,
       T,
-      config.subRailWidth
+      config.subRailWidth,
+      startPostW
     );
     const endRailEmbed = computeSafeRailEmbedOffset(
       span.endPost.rotationY,
       negT,
-      config.subRailWidth
+      config.subRailWidth,
+      endPostW
     );
     const railStart: Vec2 = {
       x: span.start.x + T.x * startRailEmbed,
@@ -382,7 +430,7 @@ export function buildRailingSystem(
       topMesh.receiveShadow = true;
       group.add(topMesh);
     } else {
-      // Option 2A: 2x4 Structural Sub-Rail running between posts directly below the cap rail
+      // Option 2A: Structural Sub-Rail running between posts directly below the cap rail
       const subGeo = trackGeo(
         createMiteredProfileGeometry(
           subRailProfile,
@@ -407,12 +455,14 @@ export function buildRailingSystem(
       const buttStartOff = computeSafeRailEmbedOffset(
         span.startPost.rotationY,
         T,
-        Math.min(config.capWidth, POST_SIZE)
+        Math.min(config.capWidth, startPostW),
+        startPostW
       );
       const buttEndOff = computeSafeRailEmbedOffset(
         span.endPost.rotationY,
         negT,
-        Math.min(config.capWidth, POST_SIZE)
+        Math.min(config.capWidth, endPostW),
+        endPostW
       );
 
       const capStart: Vec2 = span.capButtStart
@@ -460,8 +510,8 @@ export function buildRailingSystem(
     }
 
     // Automatic 4" Sphere Code-Compliant Baluster Placement along clear span between post faces
-    const startExt = getPostExtentAlongDirection(span.startPost.rotationY, T).centerHit;
-    const endExt = getPostExtentAlongDirection(span.endPost.rotationY, negT).centerHit;
+    const startExt = getPostExtentAlongDirection(span.startPost.rotationY, T, startPostW).centerHit;
+    const endExt = getPostExtentAlongDirection(span.endPost.rotationY, negT, endPostW).centerHit;
     const clearSpan = centerDist - startExt - endExt;
 
     if (clearSpan > 0) {
@@ -578,8 +628,10 @@ function buildStairRailings(
   botR: PostPlacement,
   ctx: StairBuildContext
 ): void {
-  const { POST_SIZE } = DECK_CONSTANTS;
+  const { POST_SIZE, CAP_EDGE_THICKNESS } = DECK_CONSTANTS;
   const halfPost = POST_SIZE / 2;
+  const stairPostW = ctx.proudStairPosts ? config.proudPostSize : POST_SIZE;
+  const stairHalfPost = stairPostW / 2;
   const halfCap = config.capWidth / 2;
   const stairPairs: Array<{ top: PostPlacement; bot: PostPlacement; isRight: boolean }> = [
     { top: topL, bot: botL, isRight: false },
@@ -587,8 +639,8 @@ function buildStairRailings(
   ];
 
   // Clear horizontal run between upper corner stair post and lower stair newel
-  const topExtentZ = getPostExtentAlongDirection(topL.rotationY, { x: 0, z: 1 }).centerHit;
-  const clearHorizRun = botL.pos.z - topL.pos.z - topExtentZ - halfPost;
+  const topExtentZ = getPostExtentAlongDirection(topL.rotationY, { x: 0, z: 1 }, stairPostW).centerHit;
+  const clearHorizRun = botL.pos.z - topL.pos.z - topExtentZ - stairHalfPost;
   const stairSpacing = computeCodeCompliantSpacing(clearHorizRun, ctx.neckAlongRail);
   ctx.allClearSpans.push(clearHorizRun, clearHorizRun);
 
@@ -602,6 +654,18 @@ function buildStairRailings(
     createBalusterGeometry(ctx.balusterSpec, config.ovalOrientation, stairBalHeight)
   );
 
+  // Optional plinth-mounted finial for the 2 flat bottom stair return pads in Continuous Throughout mode
+  const bottomRailFinialGeo =
+    ctx.isContinuousCap && !ctx.proudStairPosts && config.continuousBottomFinial !== 'none'
+      ? ctx.trackGeo(
+          createRailMountedFinialGeometry(
+            config.continuousBottomFinial,
+            config.capWidth,
+            config.capCrownAndKerfs
+          )
+        )
+      : null;
+
   const stairBalMatrices: THREE.Matrix4[] = [];
   const stairDummy = new THREE.Object3D();
 
@@ -612,15 +676,16 @@ function buildStairRailings(
     const topEmbed = computeSafeRailEmbedOffset(
       top.rotationY,
       { x: 0, z: 1 },
-      config.subRailWidth
+      config.subRailWidth,
+      stairPostW
     );
     const zStartRail = zTopPost + topEmbed;
-    const zEndRail = zBotPost - halfPost + 0.15;
+    const zEndRail = zBotPost - stairHalfPost + 0.15;
     const zElbow = zTopPost + halfCap * Math.tan(Math.PI / 8) + 1.6;
     const zBotStart = zBotPost - halfPost;
 
     // In Continuous Return mode, pitch breaks cleanly at zElbow and levels out at zBotStart
-    // so the cap rail, 2x4 sub-rail, bottom rail, and balusters stay 100% strictly parallel!
+    // so the cap rail, sub-rail, bottom rail, and balusters stay 100% strictly parallel!
     const isContinuousReturn = ctx.isContinuousCap && !ctx.proudStairPosts;
     const dropAt = (z: number) =>
       isContinuousReturn
@@ -654,7 +719,7 @@ function buildStairRailings(
       rakedTopMesh.receiveShadow = true;
       group.add(rakedTopMesh);
     } else if (ctx.proudStairPosts) {
-      // Option 2 (Proud Stair Posts): raked 2x4 sub-rail + raked cap rail between proud stair posts
+      // Option 2 (Proud Stair Posts): raked sub-rail + raked cap rail between proud stair posts
       const subStart3 = new THREE.Vector3(x, ctx.subRailBottomY - dropAt(zStartRail), zStartRail);
       const subEnd3 = new THREE.Vector3(x, ctx.subRailBottomY - dropAt(zEndRail), zEndRail);
       const rakedSubGeo = ctx.trackGeo(
@@ -698,7 +763,7 @@ function buildStairRailings(
       levelSubMesh.receiveShadow = true;
       group.add(levelSubMesh);
 
-      // Raked 2x4 sub-rail strictly parallel directly beneath the continuous raked cap rail
+      // Raked sub-rail strictly parallel directly beneath the continuous raked cap rail
       const rakedSubGeo = ctx.trackGeo(
         createRakedProfileGeometry(
           ctx.subRailProfile,
@@ -811,6 +876,15 @@ function buildStairRailings(
       botCapMesh.castShadow = true;
       botCapMesh.receiveShadow = true;
       group.add(botCapMesh);
+
+      // 4) Optional plinth-mounted finial centered over each bottom stair post's flat return cap
+      if (bottomRailFinialGeo) {
+        const finialMesh = new THREE.Mesh(bottomRailFinialGeo, mat);
+        finialMesh.position.set(x, yBotCap + CAP_EDGE_THICKNESS, zBotPost);
+        finialMesh.castShadow = true;
+        finialMesh.receiveShadow = true;
+        group.add(finialMesh);
+      }
     }
 
     // Stair balusters (local X runs along stair Z axis => rotateY(PI/2))

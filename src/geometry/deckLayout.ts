@@ -357,7 +357,7 @@ export function computePostPlacements(
 export function getPostExtentAlongDirection(
   postRotationY: number,
   dir: Vec2,
-  postSize = DECK_CONSTANTS.POST_SIZE
+  postSize: number = DECK_CONSTANTS.POST_SIZE
 ): { centerHit: number; maxCornerExtent: number } {
   const half = postSize / 2;
   // Convert world dir (dx, dz) into post local frame rotated by postRotationY:

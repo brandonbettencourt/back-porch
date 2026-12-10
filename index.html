@@ -197,67 +197,128 @@
               </label>
             </div>
 
-            <div id="proud-post-height-group" class="segmented-field">
-              <span class="field-label">Post Height Above Rail (Proud Posts)</span>
-              <div class="segmented-control segmented-control-3" role="radiogroup" aria-label="Proud post height above top rail">
-                <label class="seg-option">
-                  <input
-                    id="post-height-low"
-                    type="radio"
-                    name="proudPostHeight"
-                    value="1.5"
-                  />
-                  <span>Low (1.5&Prime;)</span>
-                </label>
-                <label class="seg-option">
-                  <input
-                    id="post-height-med"
-                    type="radio"
-                    name="proudPostHeight"
-                    value="3"
-                  />
-                  <span>Medium (3&Prime;)</span>
-                </label>
-                <label class="seg-option">
-                  <input
-                    id="post-height-tall"
-                    type="radio"
-                    name="proudPostHeight"
-                    value="5"
-                    checked
-                  />
-                  <span>Tall (5&Prime;)</span>
-                </label>
+            <div id="proud-post-controls" class="mode-subcontrols">
+              <div id="proud-post-size-group" class="segmented-field">
+                <span class="field-label">Proud Post Width (vs. Deck Edge)</span>
+                <div class="segmented-control" role="radiogroup" aria-label="Proud post width">
+                  <label class="seg-option">
+                    <input
+                      id="post-size-bare"
+                      type="radio"
+                      name="proudPostSize"
+                      value="3.5"
+                      checked
+                    />
+                    <span>3.5&Prime; Existing 4×4</span>
+                  </label>
+                  <label class="seg-option">
+                    <input
+                      id="post-size-sleeved"
+                      type="radio"
+                      name="proudPostSize"
+                      value="5.5"
+                    />
+                    <span>5.5&Prime; Box Sleeve</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="proud-post-height-group" class="segmented-field">
+                <span class="field-label">Post Height Above Rail</span>
+                <div class="segmented-control segmented-control-3" role="radiogroup" aria-label="Proud post height above top rail">
+                  <label class="seg-option">
+                    <input
+                      id="post-height-low"
+                      type="radio"
+                      name="proudPostHeight"
+                      value="1.5"
+                    />
+                    <span>Low (1.5&Prime;)</span>
+                  </label>
+                  <label class="seg-option">
+                    <input
+                      id="post-height-med"
+                      type="radio"
+                      name="proudPostHeight"
+                      value="3"
+                    />
+                    <span>Medium (3&Prime;)</span>
+                  </label>
+                  <label class="seg-option">
+                    <input
+                      id="post-height-tall"
+                      type="radio"
+                      name="proudPostHeight"
+                      value="5"
+                      checked
+                    />
+                    <span>Tall (5&Prime;)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="post-cap-style-group" class="segmented-field">
+                <span class="field-label">Post Cap / Finial Style</span>
+                <div class="segmented-control segmented-control-3" role="radiogroup" aria-label="Post cap style">
+                  <label class="seg-option">
+                    <input
+                      id="cap-style-standard"
+                      type="radio"
+                      name="postCapStyle"
+                      value="standard"
+                      checked
+                    />
+                    <span>Pyramid Cap</span>
+                  </label>
+                  <label class="seg-option">
+                    <input
+                      id="cap-style-ball"
+                      type="radio"
+                      name="postCapStyle"
+                      value="ball-finial"
+                    />
+                    <span>Ball Finial</span>
+                  </label>
+                  <label class="seg-option">
+                    <input
+                      id="cap-style-artichoke"
+                      type="radio"
+                      name="postCapStyle"
+                      value="artichoke-finial"
+                    />
+                    <span>Artichoke</span>
+                  </label>
+                </div>
               </div>
             </div>
 
-            <div id="post-cap-style-group" class="segmented-field">
-              <span class="field-label">Post Cap / Finial Style (Proud Posts)</span>
-              <div class="segmented-control segmented-control-3" role="radiogroup" aria-label="Post cap style">
+            <div id="continuous-finial-group" class="segmented-field">
+              <span class="field-label">Bottom 2 Stair Post Finials</span>
+              <div class="segmented-control segmented-control-3" role="radiogroup" aria-label="Bottom stair post finials on continuous cap rail">
                 <label class="seg-option">
                   <input
-                    id="cap-style-standard"
+                    id="cont-finial-none"
                     type="radio"
-                    name="postCapStyle"
-                    value="standard"
+                    name="continuousBottomFinial"
+                    value="none"
                     checked
                   />
-                  <span>Pyramid Cap</span>
+                  <span>None</span>
                 </label>
                 <label class="seg-option">
                   <input
-                    id="cap-style-ball"
+                    id="cont-finial-ball"
                     type="radio"
-                    name="postCapStyle"
+                    name="continuousBottomFinial"
                     value="ball-finial"
                   />
                   <span>Ball Finial</span>
                 </label>
                 <label class="seg-option">
                   <input
-                    id="cap-style-artichoke"
+                    id="cont-finial-artichoke"
                     type="radio"
-                    name="postCapStyle"
+                    name="continuousBottomFinial"
                     value="artichoke-finial"
                   />
                   <span>Artichoke</span>

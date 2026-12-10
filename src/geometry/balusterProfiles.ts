@@ -512,7 +512,9 @@ export function computeComplianceMetrics(
       ? Math.max(0, (config.capWidth - config.subRailWidth) / 2)
       : 0;
 
-  const postRevealPerSide = Math.max(0, (DECK_CONSTANTS.POST_SIZE - config.subRailWidth) / 2);
+  const activeDeckPostW =
+    config.railingStyle === 'proud-posts' ? config.proudPostSize : DECK_CONSTANTS.POST_SIZE;
+  const postRevealPerSide = Math.max(0, (activeDeckPostW - config.subRailWidth) / 2);
   const balusterShoulder = (config.subRailWidth - blockDepth) / 2;
 
   const blockSizeLabel = spec.isOval
@@ -528,7 +530,9 @@ export function computeComplianceMetrics(
   const capOverhangLabel =
     config.railingStyle === 'continuous-cap'
       ? `${capOverhangPerSide.toFixed(2)}" post · ${capOverhangSubRail.toFixed(2)}" sub-rail`
-      : `0.00" (Flush 3.5" between posts)`;
+      : config.proudPostSize === 5.5
+        ? `0.00" (3.5" rail into 5.5" sleeve)`
+        : `0.00" (Flush 3.5" between posts)`;
 
   const shoulderText =
     balusterShoulder >= 0

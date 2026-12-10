@@ -596,6 +596,12 @@ body {
 /* ==========================================================================
    Segmented Radio Toggles
    ========================================================================== */
+.mode-subcontrols {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .segmented-field {
   display: flex;
   flex-direction: column;

@@ -5,9 +5,11 @@ import {
   type BottomRailProfile,
   type CameraPresetId,
   type CodeComplianceMetrics,
+  type ContinuousBottomFinial,
   type OvalOrientation,
   type PostCapStyle,
   type ProudPostHeight,
+  type ProudPostSize,
   type RailingConfig,
 } from '../types';
 
@@ -26,6 +28,8 @@ function configsEqual(a: RailingConfig, b: RailingConfig): boolean {
     a.railingStyle === b.railingStyle &&
     a.postCapStyle === b.postCapStyle &&
     a.proudPostHeight === b.proudPostHeight &&
+    a.proudPostSize === b.proudPostSize &&
+    a.continuousBottomFinial === b.continuousBottomFinial &&
     a.postOrientation === b.postOrientation &&
     a.stairNewelTreatment === b.stairNewelTreatment &&
     a.capWidth === b.capWidth &&
@@ -57,8 +61,8 @@ export function initControls(
   // DOM references
   const presetExistingBtn = document.getElementById('preset-existing') as HTMLButtonElement;
   const presetUpgradeBtn = document.getElementById('preset-upgrade') as HTMLButtonElement;
-  const proudPostHeightGroup = document.getElementById('proud-post-height-group') as HTMLDivElement;
-  const postCapStyleGroup = document.getElementById('post-cap-style-group') as HTMLDivElement;
+  const proudPostControls = document.getElementById('proud-post-controls') as HTMLDivElement;
+  const continuousFinialGroup = document.getElementById('continuous-finial-group') as HTMLDivElement;
   const option2Group = document.getElementById('option2-controls') as HTMLFieldSetElement;
   const capWidthSlider = document.getElementById('cap-width-slider') as HTMLInputElement;
   const capWidthOutput = document.getElementById('cap-width-output') as HTMLOutputElement;
@@ -109,8 +113,8 @@ export function initControls(
 
     const hasProudPosts =
       state.railingStyle === 'proud-posts' || state.stairNewelTreatment === 'proud-step-down';
-    proudPostHeightGroup.classList.toggle('is-disabled', !hasProudPosts);
-    postCapStyleGroup.classList.toggle('is-disabled', !hasProudPosts);
+    proudPostControls.classList.toggle('is-hidden', !hasProudPosts);
+    continuousFinialGroup.classList.toggle('is-hidden', hasProudPosts);
 
     const isOval = state.balusterProfile === 'oval-2x3';
     ovalGroup.classList.toggle('is-hidden', !isOval);
@@ -128,8 +132,10 @@ export function initControls(
 
   const syncAllInputsFromState = () => {
     setRadioValue('railingMode', getRailingMode());
+    setRadioValue('proudPostSize', String(state.proudPostSize));
     setRadioValue('proudPostHeight', String(state.proudPostHeight));
     setRadioValue('postCapStyle', state.postCapStyle);
+    setRadioValue('continuousBottomFinial', state.continuousBottomFinial);
     setRadioValue('ovalOrientation', state.ovalOrientation);
     setRadioValue('bottomRailProfile', state.bottomRailProfile);
     capWidthSlider.value = String(state.capWidth);
@@ -179,11 +185,17 @@ export function initControls(
       state.stairNewelTreatment = 'continuous-return';
     }
   });
+  wireRadioGroup<string>('proudPostSize', (v) => {
+    state.proudPostSize = parseFloat(v) as ProudPostSize;
+  });
   wireRadioGroup<string>('proudPostHeight', (v) => {
     state.proudPostHeight = parseFloat(v) as ProudPostHeight;
   });
   wireRadioGroup<PostCapStyle>('postCapStyle', (v) => {
     state.postCapStyle = v;
+  });
+  wireRadioGroup<ContinuousBottomFinial>('continuousBottomFinial', (v) => {
+    state.continuousBottomFinial = v;
   });
   wireRadioGroup<OvalOrientation>('ovalOrientation', (v) => {
     state.ovalOrientation = v;
