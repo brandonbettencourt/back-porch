@@ -299,9 +299,9 @@ export function buildRailingSystem(
   ];
 
   // Prepare cross-section profiles
-  const bottomProfile = getBottomRailProfile(config.bottomRailProfile);
+  const bottomProfile = getBottomRailProfile(config.bottomRailProfile, config.subRailWidth);
   const moldedTopProfile = getMoldedTopRailProfile();
-  const subRailProfile = getSubRailProfile();
+  const subRailProfile = getSubRailProfile(config.subRailWidth);
   const capRailProfile = getContinuousCapRailProfile(
     config.capWidth,
     config.capCrownAndKerfs
@@ -336,8 +336,16 @@ export function buildRailingSystem(
     const N: Vec2 = { x: -T.z, z: T.x };
 
     // Safe rail embed start/end so between-post rails never leave angled wedge gaps
-    const startRailEmbed = computeSafeRailEmbedOffset(span.startPost.rotationY, T);
-    const endRailEmbed = computeSafeRailEmbedOffset(span.endPost.rotationY, negT);
+    const startRailEmbed = computeSafeRailEmbedOffset(
+      span.startPost.rotationY,
+      T,
+      config.subRailWidth
+    );
+    const endRailEmbed = computeSafeRailEmbedOffset(
+      span.endPost.rotationY,
+      negT,
+      config.subRailWidth
+    );
     const railStart: Vec2 = {
       x: span.start.x + T.x * startRailEmbed,
       z: span.start.z + T.z * startRailEmbed,
@@ -601,7 +609,11 @@ function buildStairRailings(
     const x = top.pos.x;
     const zTopPost = top.pos.z;
     const zBotPost = bot.pos.z;
-    const topEmbed = computeSafeRailEmbedOffset(top.rotationY, { x: 0, z: 1 });
+    const topEmbed = computeSafeRailEmbedOffset(
+      top.rotationY,
+      { x: 0, z: 1 },
+      config.subRailWidth
+    );
     const zStartRail = zTopPost + topEmbed;
     const zEndRail = zBotPost - halfPost + 0.15;
     const zElbow = zTopPost + halfCap * Math.tan(Math.PI / 8) + 1.6;

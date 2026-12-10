@@ -726,34 +726,34 @@ function addBayPictureWindowOnFacet(
   const rotY = Math.atan2(-tz, tx);
 
   const winGroup = new THREE.Group();
-  winGroup.position.set(mx + nx * 0.4, baseY + winH / 2, mz + nz * 0.4);
+  winGroup.position.set(mx + nx * 0.15, baseY + winH / 2, mz + nz * 0.15);
   winGroup.rotation.y = rotY;
 
-  // Outer trim casing matching the French patio door casing height & profile
+  // Outer trim casing matching the French patio door casing height (realistic ~1.25" exterior projection)
   const casing = new THREE.Mesh(
-    new THREE.BoxGeometry(winW + 8, winH + 6, 2.4),
+    new THREE.BoxGeometry(winW + 7, winH + 6, 1.4),
     materials.houseTrim
   );
-  casing.position.set(0, 2, 0.6);
+  casing.position.set(0, 2, 0.55);
   casing.castShadow = true;
   casing.receiveShadow = true;
   winGroup.add(casing);
 
   // Full-height picture window glass pane
   const glass = new THREE.Mesh(
-    new THREE.BoxGeometry(winW - 4, winH - 4, 1.0),
+    new THREE.BoxGeometry(winW - 4, winH - 4, 0.8),
     materials.glass
   );
-  glass.position.z = 1.45;
+  glass.position.z = 0.95;
   winGroup.add(glass);
 
   // Matching 12" bottom sash/kick panel aligned dead-level with the French door kick rail
   const kickH = 12;
   const botKick = new THREE.Mesh(
-    new THREE.BoxGeometry(winW - 2, kickH, 2.2),
+    new THREE.BoxGeometry(winW - 2, kickH, 1.3),
     materials.houseTrim
   );
-  botKick.position.set(0, -winH / 2 + kickH / 2, 1.45);
+  botKick.position.set(0, -winH / 2 + kickH / 2, 0.95);
   winGroup.add(botKick);
 
   // Matching vertical & horizontal colonial lite muntins (aligned dead-level with French door lites!)
@@ -763,20 +763,20 @@ function addBayPictureWindowOnFacet(
   for (let c = 1; c < cols; c++) {
     const vx = -winW / 2 + (winW * c) / cols;
     const vBar = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, winH - kickH - 2, 1.2),
+      new THREE.BoxGeometry(1.1, winH - kickH - 2, 1.0),
       materials.houseTrim
     );
-    vBar.position.set(vx, glassBottomLocalY + (winH - kickH - 2) / 2, 1.7);
+    vBar.position.set(vx, glassBottomLocalY + (winH - kickH - 2) / 2, 1.15);
     winGroup.add(vBar);
   }
   const rows = 4;
   for (let r = 1; r < rows; r++) {
     const hy = glassBottomLocalY + (glassSpanH * r) / rows;
     const hBar = new THREE.Mesh(
-      new THREE.BoxGeometry(winW - 4, 1.1, 1.2),
+      new THREE.BoxGeometry(winW - 4, 1.1, 1.0),
       materials.houseTrim
     );
-    hBar.position.set(0, hy, 1.7);
+    hBar.position.set(0, hy, 1.15);
     winGroup.add(hBar);
   }
 

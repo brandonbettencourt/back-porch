@@ -5,7 +5,6 @@ import {
   type BottomRailProfile,
   type CameraPresetId,
   type CodeComplianceMetrics,
-  type FinishOption,
   type OvalOrientation,
   type PostCapStyle,
   type RailingConfig,
@@ -28,17 +27,17 @@ function configsEqual(a: RailingConfig, b: RailingConfig): boolean {
     a.postOrientation === b.postOrientation &&
     a.stairNewelTreatment === b.stairNewelTreatment &&
     a.capWidth === b.capWidth &&
+    a.subRailWidth === b.subRailWidth &&
     a.capCrownAndKerfs === b.capCrownAndKerfs &&
     a.balusterProfile === b.balusterProfile &&
     a.ovalOrientation === b.ovalOrientation &&
-    a.bottomRailProfile === b.bottomRailProfile &&
-    a.finish === b.finish
+    a.bottomRailProfile === b.bottomRailProfile
   );
 }
 
 /**
- * Wires up all floating HTML configurator controls, quick comparison presets (Existing Condition
- * vs Upgrade Proposal), live IRC code HUD, camera preset buttons, keyboard shortcuts (1-4),
+ * Wires up all floating HTML configurator controls, quick comparison presets (Current Existing
+ * vs Upgrade Proposal), live IRC code & reveal HUD, camera preset buttons, keyboard shortcuts (1-4),
  * slider CSS progress syncing, and conditional switch polyfill.
  */
 export function initControls(
@@ -60,6 +59,8 @@ export function initControls(
   const option2Group = document.getElementById('option2-controls') as HTMLFieldSetElement;
   const capWidthSlider = document.getElementById('cap-width-slider') as HTMLInputElement;
   const capWidthOutput = document.getElementById('cap-width-output') as HTMLOutputElement;
+  const subRailWidthSlider = document.getElementById('subrail-width-slider') as HTMLInputElement;
+  const subRailWidthOutput = document.getElementById('subrail-width-output') as HTMLOutputElement;
   const capCrownSwitch = document.getElementById('cap-crown-switch') as HTMLInputElement;
   const balusterSelect = document.getElementById('baluster-select') as HTMLSelectElement;
   const ovalGroup = document.getElementById('oval-orientation-group') as HTMLDivElement;
@@ -74,19 +75,20 @@ export function initControls(
   const hudOcSpacing = document.getElementById('hud-oc-spacing') as HTMLElement;
   const hudMaxGap = document.getElementById('hud-max-gap') as HTMLElement;
   const hudCapOverhang = document.getElementById('hud-cap-overhang') as HTMLElement;
+  const hudSubRailReveal = document.getElementById('hud-subrail-reveal') as HTMLElement;
 
   const camButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('.cam-btn[data-preset]')
   );
 
   // Sync slider custom properties for cross-browser filled track & accessible valuetext
-  const syncSliderVisuals = () => {
-    const val = parseFloat(capWidthSlider.value);
-    capWidthSlider.style.setProperty('--attr-min', capWidthSlider.min || '3.5');
-    capWidthSlider.style.setProperty('--attr-max', capWidthSlider.max || '6.0');
-    capWidthSlider.style.setProperty('--control-value', String(val));
-    capWidthSlider.setAttribute('aria-valuetext', `${val.toFixed(2)} inches`);
-    capWidthOutput.textContent = `${val.toFixed(2)}"`;
+  const syncSlider = (slider: HTMLInputElement, output: HTMLOutputElement) => {
+    const val = parseFloat(slider.value);
+    slider.style.setProperty('--attr-min', slider.min);
+    slider.style.setProperty('--attr-max', slider.max);
+    slider.style.setProperty('--control-value', String(val));
+    slider.setAttribute('aria-valuetext', `${val.toFixed(2)} inches`);
+    output.textContent = `${val.toFixed(2)}"`;
   };
 
   const setRadioValue = (name: string, value: string) => {
@@ -125,9 +127,10 @@ export function initControls(
     setRadioValue('postCapStyle', state.postCapStyle);
     setRadioValue('ovalOrientation', state.ovalOrientation);
     setRadioValue('bottomRailProfile', state.bottomRailProfile);
-    setRadioValue('finish', state.finish);
     capWidthSlider.value = String(state.capWidth);
-    syncSliderVisuals();
+    syncSlider(capWidthSlider, capWidthOutput);
+    subRailWidthSlider.value = String(state.subRailWidth);
+    syncSlider(subRailWidthSlider, subRailWidthOutput);
     capCrownSwitch.checked = state.capCrownAndKerfs;
     balusterSelect.value = state.balusterProfile;
   };
@@ -180,14 +183,18 @@ export function initControls(
   wireRadioGroup<BottomRailProfile>('bottomRailProfile', (v) => {
     state.bottomRailProfile = v;
   });
-  wireRadioGroup<FinishOption>('finish', (v) => {
-    state.finish = v;
-  });
 
-  // Cap Width range slider
+  // Top Cap Width range slider
   capWidthSlider.addEventListener('input', () => {
     state.capWidth = parseFloat(capWidthSlider.value);
-    syncSliderVisuals();
+    syncSlider(capWidthSlider, capWidthOutput);
+    emitChange();
+  });
+
+  // Sub-Rail & Bottom Rail Width range slider
+  subRailWidthSlider.addEventListener('input', () => {
+    state.subRailWidth = parseFloat(subRailWidthSlider.value);
+    syncSlider(subRailWidthSlider, subRailWidthOutput);
     emitChange();
   });
 
@@ -255,6 +262,7 @@ export function initControls(
       hudOcSpacing.textContent = `${metrics.centerToCenter.toFixed(2)}" O.C. (${metrics.totalBalusters} total)`;
       hudMaxGap.textContent = `${metrics.overallMaxClearGap.toFixed(2)}" clear`;
       hudCapOverhang.textContent = metrics.capOverhangLabel;
+      hudSubRailReveal.textContent = metrics.subRailRevealLabel;
       hudBadge.textContent = metrics.compliant
         ? `≤ 3.875" PASS`
         : `EXCEEDS 3.875"`;

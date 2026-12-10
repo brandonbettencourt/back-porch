@@ -66,6 +66,10 @@
               <dt>Cap Overhang per Side</dt>
               <dd id="hud-cap-overhang" class="mono">—</dd>
             </div>
+            <div class="metric-item metric-wide">
+              <dt>Sub-Rail Reveal (Post &amp; Baluster)</dt>
+              <dd id="hud-subrail-reveal" class="mono">—</dd>
+            </div>
           </dl>
         </section>
       </section>
@@ -297,67 +301,53 @@
             </div>
           </fieldset>
 
-          <!-- 5. Bottom Rail Profile -->
+          <!-- 4. Sub-Rail & Bottom Rail (Width Reveal + Top Profile) -->
           <fieldset class="control-group">
-            <legend class="group-label">4. Bottom Rail Profile</legend>
-            <div class="segmented-control" role="radiogroup" aria-label="Bottom rail profile">
-              <label class="seg-option">
-                <input id="bottom-flat" type="radio" name="bottomRailProfile" value="flat" />
-                <span>Flat Top</span>
-              </label>
-              <label class="seg-option">
-                <input
-                  id="bottom-crowned"
-                  type="radio"
-                  name="bottomRailProfile"
-                  value="crowned-12"
-                  checked
-                />
-                <span>12° Water-Shedding</span>
-              </label>
+            <legend class="group-label">4. Sub-Rail &amp; Bottom Rail</legend>
+
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="subrail-width-slider" class="field-label">Sub-Rail &amp; Bottom Rail Width</label>
+                <output id="subrail-width-output" for="subrail-width-slider" class="mono value-pill">
+                  2.75&Prime;
+                </output>
+              </div>
+              <input
+                id="subrail-width-slider"
+                type="range"
+                min="2.5"
+                max="3.5"
+                step="0.25"
+                value="2.75"
+                aria-valuetext="2.75 inches"
+              />
+              <div class="slider-ticks mono" aria-hidden="true">
+                <span>2.5&Prime;</span>
+                <span>2.75&Prime;</span>
+                <span>3.0&Prime;</span>
+                <span>3.25&Prime;</span>
+                <span>3.5&Prime; (2×4)</span>
+              </div>
             </div>
-          </fieldset>
 
-          <!-- 6. Finish / Color Preview -->
-          <fieldset class="control-group">
-            <legend class="group-label">5. Finish / Color Preview</legend>
-            <div class="finish-grid" role="radiogroup" aria-label="Railing finish preview">
-              <label class="finish-card">
-                <input
-                  id="finish-crisp-white"
-                  type="radio"
-                  name="finish"
-                  value="crisp-white"
-                />
-                <span class="swatch swatch-white" aria-hidden="true"></span>
-                <span class="finish-name">Crisp White</span>
-                <span class="finish-sub">Satin</span>
-              </label>
-
-              <label class="finish-card">
-                <input
-                  id="finish-warm-cream"
-                  type="radio"
-                  name="finish"
-                  value="warm-cream"
-                  checked
-                />
-                <span class="swatch swatch-cream" aria-hidden="true"></span>
-                <span class="finish-name">Monterey White</span>
-                <span class="finish-sub">BM HC-27</span>
-              </label>
-
-              <label class="finish-card">
-                <input
-                  id="finish-natural-sapele"
-                  type="radio"
-                  name="finish"
-                  value="natural-sapele"
-                />
-                <span class="swatch swatch-sapele" aria-hidden="true"></span>
-                <span class="finish-name">Sapele</span>
-                <span class="finish-sub">Oiled Wood</span>
-              </label>
+            <div class="segmented-field">
+              <span class="field-label">Bottom Rail Top Profile</span>
+              <div class="segmented-control" role="radiogroup" aria-label="Bottom rail profile">
+                <label class="seg-option">
+                  <input id="bottom-flat" type="radio" name="bottomRailProfile" value="flat" />
+                  <span>Flat Top</span>
+                </label>
+                <label class="seg-option">
+                  <input
+                    id="bottom-crowned"
+                    type="radio"
+                    name="bottomRailProfile"
+                    value="crowned-12"
+                    checked
+                  />
+                  <span>12° Water-Shedding</span>
+                </label>
+              </div>
             </div>
           </fieldset>
         </div>

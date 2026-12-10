@@ -22,6 +22,7 @@ export interface RailingConfig {
   postOrientation: PostOrientation;
   stairNewelTreatment: StairNewelTreatment;
   capWidth: number; // 3.5 to 6.0 in 0.25 increments
+  subRailWidth: number; // 2.5 to 3.5 in 0.25 increments (controls reveal against 3.5" post & balusters)
   capCrownAndKerfs: boolean;
   balusterProfile: BalusterProfileId;
   ovalOrientation: OvalOrientation;
@@ -68,6 +69,7 @@ export interface CodeComplianceMetrics {
   overallMaxClearGap: number;
   capOverhangPerSide: number;
   capOverhangLabel: string;
+  subRailRevealLabel: string;
   totalBalusters: number;
   compliant: boolean;
 }
@@ -79,6 +81,7 @@ export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   postOrientation: 'square',
   stairNewelTreatment: 'proud-step-down',
   capWidth: 4.5,
+  subRailWidth: 3.0,
   capCrownAndKerfs: true,
   balusterProfile: 'square-1-3-8-turned',
   ovalOrientation: 'wide-out',
@@ -86,13 +89,14 @@ export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   finish: 'warm-cream',
 };
 
-/** Proposed upgrade preset (Monterey White, square 4x4 posts, continuous crowned cap rail throughout down the steps, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
+/** Proposed upgrade preset (Monterey White, square 4x4 posts, continuous crowned cap rail throughout down the steps, 2.75" revealed sub-rail, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
 export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   railingStyle: 'continuous-cap',
   postCapStyle: 'standard',
   postOrientation: 'square',
   stairNewelTreatment: 'continuous-return',
   capWidth: 4.5,
+  subRailWidth: 2.75,
   capCrownAndKerfs: true,
   balusterProfile: 'ms-designer-3',
   ovalOrientation: 'wide-out',
@@ -119,7 +123,7 @@ export const DECK_CONSTANTS = {
   BOTTOM_RAIL_HEIGHT: 1.75,
   /** Option 1 proud post extension above top rail */
   PROUD_POST_EXTENSION: 5.0,
-  /** Option 2 2x4 structural sub-rail height */
+  /** Option 2 structural sub-rail height */
   SUB_RAIL_HEIGHT: 1.5,
   /** Option 2 cap rail edge thickness */
   CAP_EDGE_THICKNESS: 1.25,
@@ -145,6 +149,6 @@ export const DECK_CONSTANTS = {
   HOUSE_BAY_FRONT_Z: 41.5,
   /** Half-width of the house bay's center French-door facet (82" exterior = French doors + casings) */
   HOUSE_BAY_FRONT_HALF_W: 41.0,
-  /** Z coordinate of freestanding end railing posts P0 and P5 (~2.3" clear of 45° house bay wall, < 4" gap) */
-  END_POST_Z: 1.0,
+  /** Z coordinate of freestanding end railing posts P0 and P5 (closest post corner is >2.1" tangent-clear of house casings & 3.5" clear of wall) */
+  END_POST_Z: 4.5,
 } as const;

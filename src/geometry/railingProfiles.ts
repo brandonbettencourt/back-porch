@@ -106,10 +106,11 @@ export function getContinuousCapRailProfile(
 }
 
 /**
- * Option 2: 2x4 Structural Sub-Rail (`3.5"` wide x `1.5"` tall) sitting flush beneath the cap rail.
+ * Option 2: Structural Sub-Rail (`width` from 2.5" to 3.5" x `1.5"` tall) sitting flush beneath the cap rail.
+ * Making width narrower than the 3.5" post creates a crisp architectural reveal at square post joints!
  */
-export function getSubRailProfile(): ProfilePoint2D[] {
-  const hw = DECK_CONSTANTS.POST_SIZE / 2; // 1.75"
+export function getSubRailProfile(width: number = DECK_CONSTANTS.POST_SIZE): ProfilePoint2D[] {
+  const hw = width / 2;
   const h = DECK_CONSTANTS.SUB_RAIL_HEIGHT; // 1.5"
   const e = 0.06;
   return [
@@ -125,12 +126,15 @@ export function getSubRailProfile(): ProfilePoint2D[] {
 }
 
 /**
- * Bottom Rail Profile (`3.5"` wide):
- * - `flat`: 3.5" x 1.75" flat top with eased edges
+ * Bottom Rail Profile (`width` from 2.5" to 3.5", matching the sub-rail width for consistent post & baluster reveals):
+ * - `flat`: flat top with eased edges
  * - `crowned-12`: 12-degree beveled water-shedding top shoulders shedding water away from balusters
  */
-export function getBottomRailProfile(style: BottomRailProfile): ProfilePoint2D[] {
-  const hw = DECK_CONSTANTS.POST_SIZE / 2; // 1.75"
+export function getBottomRailProfile(
+  style: BottomRailProfile,
+  width: number = DECK_CONSTANTS.POST_SIZE
+): ProfilePoint2D[] {
+  const hw = width / 2;
   const e = 0.08;
 
   if (style === 'flat') {
@@ -149,8 +153,8 @@ export function getBottomRailProfile(style: BottomRailProfile): ProfilePoint2D[]
 
   // 12-degree beveled / crowned water-shedding top
   const sideH = 1.45;
-  const crownRise = hw * Math.tan((12 * Math.PI) / 180); // ~0.372"
-  const peakH = sideH + crownRise; // ~1.822"
+  const crownRise = hw * Math.tan((12 * Math.PI) / 180);
+  const peakH = sideH + crownRise;
   const ridgeHalf = 0.14; // slightly eased crest
 
   return [

@@ -489,7 +489,7 @@ export function computeComplianceMetrics(
   allFacetClearSpans: number[]
 ): CodeComplianceMetrics {
   const spec = BALUSTER_SPECS[config.balusterProfile];
-  const { alongRail, depth } = getActiveNeckAlongRail(spec, config.ovalOrientation);
+  const { alongRail, depth, blockDepth } = getActiveNeckAlongRail(spec, config.ovalOrientation);
 
   const mainSpacing = computeCodeCompliantSpacing(mainFacetClearSpan, alongRail);
 
@@ -507,6 +507,13 @@ export function computeComplianceMetrics(
     config.railingStyle === 'continuous-cap'
       ? Math.max(0, (config.capWidth - DECK_CONSTANTS.POST_SIZE) / 2)
       : 0;
+  const capOverhangSubRail =
+    config.railingStyle === 'continuous-cap'
+      ? Math.max(0, (config.capWidth - config.subRailWidth) / 2)
+      : 0;
+
+  const postRevealPerSide = Math.max(0, (DECK_CONSTANTS.POST_SIZE - config.subRailWidth) / 2);
+  const balusterShoulder = (config.subRailWidth - blockDepth) / 2;
 
   const blockSizeLabel = spec.isOval
     ? config.ovalOrientation === 'wide-out'
@@ -520,8 +527,15 @@ export function computeComplianceMetrics(
 
   const capOverhangLabel =
     config.railingStyle === 'continuous-cap'
-      ? `${capOverhangPerSide.toFixed(2)}" / side (${config.capWidth.toFixed(2)}" cap)`
+      ? `${capOverhangPerSide.toFixed(2)}" post · ${capOverhangSubRail.toFixed(2)}" sub-rail`
       : `0.00" (Flush 3.5" between posts)`;
+
+  const shoulderText =
+    balusterShoulder >= 0
+      ? `${balusterShoulder.toFixed(2)}" baluster shelf`
+      : `⚠ ${Math.abs(balusterShoulder).toFixed(2)}" wider than rail`;
+
+  const subRailRevealLabel = `${postRevealPerSide.toFixed(2)}" post step · ${shoulderText}`;
 
   return {
     blockSizeLabel,
@@ -532,6 +546,7 @@ export function computeComplianceMetrics(
     overallMaxClearGap: overallMaxGap,
     capOverhangPerSide,
     capOverhangLabel,
+    subRailRevealLabel,
     totalBalusters,
     compliant: overallMaxGap <= DECK_CONSTANTS.MAX_CODE_GAP + 1e-4,
   };
