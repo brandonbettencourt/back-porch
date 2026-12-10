@@ -625,14 +625,11 @@ function buildStairs(
       root.add(tMesh);
     }
 
-    // Crisp white solid riser board beneath each step
-    const rGeo = new THREE.BoxGeometry(stairWidth - 0.3, riserH - DECK_BOARD_THICKNESS, 0.85);
+    // Crisp white solid riser board tucked cleanly between tread top and underside of step above
+    const rHeight = riserH - DECK_BOARD_THICKNESS - 0.04;
+    const rGeo = new THREE.BoxGeometry(stairWidth - 0.36, rHeight, 0.85);
     const rMesh = new THREE.Mesh(rGeo, materials.houseTrim);
-    rMesh.position.set(
-      0,
-      treadTopY + (riserH - DECK_BOARD_THICKNESS) / 2,
-      treadStartZ + 0.45
-    );
+    rMesh.position.set(0, treadTopY + 0.01 + rHeight / 2, treadStartZ + 0.45);
     rMesh.castShadow = true;
     rMesh.receiveShadow = true;
     root.add(rMesh);
@@ -654,19 +651,20 @@ function buildStairs(
   botRiser.receiveShadow = true;
   root.add(botRiser);
 
-  // Two closed outer stair stringer skirt boards (2x12 notched triangle profile)
+  // Two closed outer stair stringer skirt boards notched cleanly UNDERNEATH the 1" Sapele treads
   const totalRun = numTreads * treadRun;
+  const treadClearance = DECK_BOARD_THICKNESS + 0.05;
   const stringerShape = new THREE.Shape();
   stringerShape.moveTo(0, 0);
-  stringerShape.lineTo(totalRun, 0);
-  stringerShape.lineTo(totalRun, riserH);
+  stringerShape.lineTo(totalRun - 0.12, 0);
+  stringerShape.lineTo(totalRun - 0.12, Math.max(0.2, riserH - treadClearance));
   for (let i = numTreads - 1; i >= 0; i--) {
     const zNear = i * treadRun;
-    const yTop = DECK_Y - (i + 1) * riserH;
-    stringerShape.lineTo(zNear, yTop);
-    stringerShape.lineTo(zNear, yTop + riserH);
+    const yUnderTread = DECK_Y - (i + 1) * riserH - treadClearance;
+    stringerShape.lineTo(zNear, Math.max(0.2, yUnderTread));
+    stringerShape.lineTo(zNear, Math.max(0.2, yUnderTread + riserH));
   }
-  stringerShape.lineTo(0, DECK_Y - DECK_BOARD_THICKNESS);
+  stringerShape.lineTo(0, DECK_Y - treadClearance);
   stringerShape.closePath();
 
   const stringerThickness = 1.65;

@@ -495,27 +495,13 @@ export function createMiteredProfileGeometry(
   const contour = ordered.map((p) => new THREE.Vector2(p.u, p.y));
   const capTris = THREE.ShapeUtils.triangulateShape(contour, []);
 
-  // Start cap (normal points roughly along -T)
+  // Start cap (normal points outward along -T).
+  // Since N x Up = (-T.z, 0, T.x) x (0, 1, 0) = (-T.x, 0, -T.z) = -T,
+  // CCW (v0, v1, v2) in (u, y) already faces -T (outward for the start cap)!
   for (const [i0, i1, i2] of capTris) {
     const v0 = pStart(ordered[i0]);
     const v1 = pStart(ordered[i1]);
     const v2 = pStart(ordered[i2]);
-    // In (u, y), CCW triangle has cross(N, Up) = +T, so reverse winding for -T start cap
-    pushTri(
-      v0,
-      v2,
-      v1,
-      [ordered[i0].u * uvScale, ordered[i0].y * uvScale],
-      [ordered[i2].u * uvScale, ordered[i2].y * uvScale],
-      [ordered[i1].u * uvScale, ordered[i1].y * uvScale]
-    );
-  }
-
-  // End cap (normal points roughly along +T)
-  for (const [i0, i1, i2] of capTris) {
-    const v0 = pEnd(ordered[i0]);
-    const v1 = pEnd(ordered[i1]);
-    const v2 = pEnd(ordered[i2]);
     pushTri(
       v0,
       v1,
@@ -523,6 +509,21 @@ export function createMiteredProfileGeometry(
       [ordered[i0].u * uvScale, ordered[i0].y * uvScale],
       [ordered[i1].u * uvScale, ordered[i1].y * uvScale],
       [ordered[i2].u * uvScale, ordered[i2].y * uvScale]
+    );
+  }
+
+  // End cap (normal points outward along +T -> reverse CCW winding)
+  for (const [i0, i1, i2] of capTris) {
+    const v0 = pEnd(ordered[i0]);
+    const v1 = pEnd(ordered[i1]);
+    const v2 = pEnd(ordered[i2]);
+    pushTri(
+      v0,
+      v2,
+      v1,
+      [ordered[i0].u * uvScale, ordered[i0].y * uvScale],
+      [ordered[i2].u * uvScale, ordered[i2].y * uvScale],
+      [ordered[i1].u * uvScale, ordered[i1].y * uvScale]
     );
   }
 
@@ -603,28 +604,30 @@ export function createRakedProfileGeometry(
   const contour = ordered.map((p) => new THREE.Vector2(p.u, p.y));
   const capTris = THREE.ShapeUtils.triangulateShape(contour, []);
   for (const [i0, i1, i2] of capTris) {
+    // Start cap faces outward along -T (N x Up = -T -> CCW (s0, s1, s2))
     const s0 = pStart(ordered[i0]);
     const s1 = pStart(ordered[i1]);
     const s2 = pStart(ordered[i2]);
     pushTri(
       s0,
-      s2,
       s1,
+      s2,
       [ordered[i0].u * uvScale, ordered[i0].y * uvScale],
-      [ordered[i2].u * uvScale, ordered[i2].y * uvScale],
-      [ordered[i1].u * uvScale, ordered[i1].y * uvScale]
+      [ordered[i1].u * uvScale, ordered[i1].y * uvScale],
+      [ordered[i2].u * uvScale, ordered[i2].y * uvScale]
     );
 
+    // End cap faces outward along +T (reverse winding -> (e0, e2, e1))
     const e0 = pEnd(ordered[i0]);
     const e1 = pEnd(ordered[i1]);
     const e2 = pEnd(ordered[i2]);
     pushTri(
       e0,
-      e1,
       e2,
+      e1,
       [ordered[i0].u * uvScale, ordered[i0].y * uvScale],
-      [ordered[i1].u * uvScale, ordered[i1].y * uvScale],
-      [ordered[i2].u * uvScale, ordered[i2].y * uvScale]
+      [ordered[i2].u * uvScale, ordered[i2].y * uvScale],
+      [ordered[i1].u * uvScale, ordered[i1].y * uvScale]
     );
   }
 
