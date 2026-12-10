@@ -527,9 +527,12 @@ export function computeComplianceMetrics(
     ? `${alongRail.toFixed(3)}" face × ${depth.toFixed(3)}" depth`
     : `${alongRail.toFixed(3)}" dia.`;
 
+  const postDiagMin = DECK_CONSTANTS.POST_SIZE * Math.SQRT2; // 4.95" diagonal of 3.5" square post
+  const cornerNote =
+    config.capWidth < postDiagMin ? ` · ⚠ 45° corner peeks out (<4.95")` : '';
   const capOverhangLabel =
     config.railingStyle === 'continuous-cap'
-      ? `${capOverhangPerSide.toFixed(2)}" post · ${capOverhangSubRail.toFixed(2)}" sub-rail`
+      ? `${capOverhangPerSide.toFixed(2)}" post · ${capOverhangSubRail.toFixed(2)}" sub-rail${cornerNote}`
       : config.proudPostSize === 5.5
         ? `0.00" (3.5" rail into 5.5" sleeve)`
         : `0.00" (Flush 3.5" between posts)`;

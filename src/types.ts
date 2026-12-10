@@ -89,7 +89,7 @@ export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   continuousBottomFinial: 'none',
   postOrientation: 'square',
   stairNewelTreatment: 'proud-step-down',
-  capWidth: 4.5,
+  capWidth: 5.0,
   subRailWidth: 3.0,
   capCrownAndKerfs: true,
   balusterProfile: 'square-1-3-8-turned',
@@ -98,7 +98,7 @@ export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   finish: 'warm-cream',
 };
 
-/** Proposed upgrade preset (Monterey White, square 4x4 posts, continuous crowned cap rail throughout down the steps, 2.75" revealed sub-rail, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
+/** Proposed upgrade preset (Monterey White, square 4x4 posts, 5.0" continuous crowned cap rail throughout down the steps, 2.75" revealed sub-rail, MS-Designer 3" / 2-1/4" actual, 12° water-shedding bottom rail) */
 export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   railingStyle: 'continuous-cap',
   postCapStyle: 'standard',
@@ -107,7 +107,7 @@ export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   continuousBottomFinial: 'none',
   postOrientation: 'square',
   stairNewelTreatment: 'continuous-return',
-  capWidth: 4.5,
+  capWidth: 5.0,
   subRailWidth: 2.75,
   capCrownAndKerfs: true,
   balusterProfile: 'ms-designer-3',
