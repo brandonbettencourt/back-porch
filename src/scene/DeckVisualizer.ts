@@ -98,8 +98,8 @@ export class DeckVisualizer {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.09;
-    this.controls.maxPolarAngle = Math.PI * 0.492; // Keep camera cleanly above lawn plane
-    this.controls.minDistance = 16;
+    this.controls.maxPolarAngle = Math.PI * 0.85; // Allow looking up underneath railings & miter joints (ground-clamped dynamically in tick)
+    this.controls.minDistance = 10;
     this.controls.maxDistance = 720;
 
     // Cancel camera animation immediately when user grabs the viewport, and wake render loop
@@ -325,6 +325,16 @@ export class DeckVisualizer {
         keepGoing = true;
       }
     }
+
+    // Dynamically allow looking up underneath railings/joints while keeping camera cleanly above the lawn (y >= 3.5")
+    const orbitDist = Math.max(this.camera.position.distanceTo(this.controls.target), 1);
+    const minCamY = 3.5;
+    const cosPhiMin = THREE.MathUtils.clamp(
+      (minCamY - this.controls.target.y) / orbitDist,
+      -0.95,
+      0.99
+    );
+    this.controls.maxPolarAngle = Math.min(Math.PI * 0.85, Math.acos(cosPhiMin));
 
     this.prevCamPos.copy(this.camera.position);
     this.prevTarget.copy(this.controls.target);
