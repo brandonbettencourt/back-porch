@@ -138,19 +138,19 @@ export function buildRailingSystem(
     RAIL_HEIGHT,
     POST_SIZE,
     BOTTOM_RAIL_GAP,
-    PROUD_POST_EXTENSION,
     MOLDED_RAIL_HEIGHT,
     SUB_RAIL_HEIGHT,
     CAP_EDGE_THICKNESS,
     STAIR_RISERS,
     STAIR_TREAD_RUN,
   } = DECK_CONSTANTS;
+  const proudExtension = config.proudPostHeight; // 1.5" (Low), 3.0" (Medium), or 5.0" (Tall)
 
-  const railTopY = DECK_Y + RAIL_HEIGHT; // 72.0"
-  const bottomRailY = DECK_Y + BOTTOM_RAIL_GAP; // 39.5"
-  const capBottomY = railTopY - CAP_EDGE_THICKNESS; // 70.75"
-  const subRailBottomY = capBottomY - SUB_RAIL_HEIGHT; // 69.25"
-  const moldedRailBottomY = railTopY - MOLDED_RAIL_HEIGHT; // 69.25"
+  const railTopY = DECK_Y + RAIL_HEIGHT; // 57.6"
+  const bottomRailY = DECK_Y + BOTTOM_RAIL_GAP; // 25.1"
+  const capBottomY = railTopY - CAP_EDGE_THICKNESS; // 56.35"
+  const subRailBottomY = capBottomY - SUB_RAIL_HEIGHT; // 54.85"
+  const moldedRailBottomY = railTopY - MOLDED_RAIL_HEIGHT; // 54.85"
 
   const isContinuousCap = config.railingStyle === 'continuous-cap';
   const proudStairPosts =
@@ -167,8 +167,8 @@ export function buildRailingSystem(
   const zTopStairPost = layout.frontPostZ;
   const zStairElbow = zTopStairPost + halfCap * Math.tan(Math.PI / 8) + 1.6;
   const zBotStairStart = layout.stairBottomPostZ - POST_SIZE / 2;
-  const stairRunDist = layout.stairBottomPostZ - zTopStairPost;
-  const bottomStairRailTopY = railTopY - stairRunDist * stairSlope;
+  // Measure bottom proud stair newel reveal from the exact height where the raked rail meets its back face
+  const bottomStairRailHitTopY = railTopY - Math.max(0, zBotStairStart - zTopStairPost) * stairSlope;
   // In Continuous Return mode, rake runs strictly from zStairElbow to zBotStairStart
   const bottomStairCapBottomY = capBottomY - Math.max(0, zBotStairStart - zStairElbow) * stairSlope;
 
@@ -185,13 +185,13 @@ export function buildRailingSystem(
         topY = capBottomY; // Cut flush under continuous over-the-top cap rail
         hasCap = false;
       } else {
-        topY = railTopY + PROUD_POST_EXTENSION; // Proud 5" above top rail
+        topY = railTopY + proudExtension;
         hasCap = true;
       }
     } else if (post.kind === 'corner-stair') {
       // Front octagonal corner posts P2 & P3 act as upper stair newels
       if (proudStairPosts) {
-        topY = railTopY + PROUD_POST_EXTENSION;
+        topY = railTopY + proudExtension;
         hasCap = true;
       } else {
         topY = capBottomY;
@@ -200,7 +200,7 @@ export function buildRailingSystem(
     } else {
       // stair-bottom
       if (proudStairPosts) {
-        topY = bottomStairRailTopY + PROUD_POST_EXTENSION;
+        topY = bottomStairRailHitTopY + proudExtension;
         hasCap = true;
       } else {
         topY = bottomStairCapBottomY;

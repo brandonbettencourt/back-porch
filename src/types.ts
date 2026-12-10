@@ -1,5 +1,6 @@
 export type RailingStyle = 'proud-posts' | 'continuous-cap';
-export type PostCapStyle = 'standard' | 'ball-finial';
+export type PostCapStyle = 'standard' | 'ball-finial' | 'artichoke-finial';
+export type ProudPostHeight = 1.5 | 3.0 | 5.0;
 export type PostOrientation = 'bisected' | 'square';
 export type StairNewelTreatment = 'proud-step-down' | 'continuous-return';
 export type BalusterProfileId =
@@ -19,6 +20,7 @@ export type CameraPresetId = 'yard' | 'on-deck' | 'corner-miter' | 'plan';
 export interface RailingConfig {
   railingStyle: RailingStyle;
   postCapStyle: PostCapStyle;
+  proudPostHeight: ProudPostHeight; // 1.5" (Low), 3.0" (Medium), or 5.0" (Tall, default)
   postOrientation: PostOrientation;
   stairNewelTreatment: StairNewelTreatment;
   capWidth: number; // 3.5 to 6.0 in 0.25 increments
@@ -78,6 +80,7 @@ export interface CodeComplianceMetrics {
 export const EXISTING_CONDITION_CONFIG: RailingConfig = {
   railingStyle: 'proud-posts',
   postCapStyle: 'standard',
+  proudPostHeight: 5.0,
   postOrientation: 'square',
   stairNewelTreatment: 'proud-step-down',
   capWidth: 4.5,
@@ -93,6 +96,7 @@ export const EXISTING_CONDITION_CONFIG: RailingConfig = {
 export const UPGRADE_PROPOSAL_CONFIG: RailingConfig = {
   railingStyle: 'continuous-cap',
   postCapStyle: 'standard',
+  proudPostHeight: 5.0,
   postOrientation: 'square',
   stairNewelTreatment: 'continuous-return',
   capWidth: 4.5,

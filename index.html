@@ -197,9 +197,43 @@
               </label>
             </div>
 
+            <div id="proud-post-height-group" class="segmented-field">
+              <span class="field-label">Post Height Above Rail (Proud Posts)</span>
+              <div class="segmented-control segmented-control-3" role="radiogroup" aria-label="Proud post height above top rail">
+                <label class="seg-option">
+                  <input
+                    id="post-height-low"
+                    type="radio"
+                    name="proudPostHeight"
+                    value="1.5"
+                  />
+                  <span>Low (1.5&Prime;)</span>
+                </label>
+                <label class="seg-option">
+                  <input
+                    id="post-height-med"
+                    type="radio"
+                    name="proudPostHeight"
+                    value="3"
+                  />
+                  <span>Medium (3&Prime;)</span>
+                </label>
+                <label class="seg-option">
+                  <input
+                    id="post-height-tall"
+                    type="radio"
+                    name="proudPostHeight"
+                    value="5"
+                    checked
+                  />
+                  <span>Tall (5&Prime;)</span>
+                </label>
+              </div>
+            </div>
+
             <div id="post-cap-style-group" class="segmented-field">
-              <span class="field-label">Post Cap Style (Proud Posts)</span>
-              <div class="segmented-control" role="radiogroup" aria-label="Post cap style">
+              <span class="field-label">Post Cap / Finial Style (Proud Posts)</span>
+              <div class="segmented-control segmented-control-3" role="radiogroup" aria-label="Post cap style">
                 <label class="seg-option">
                   <input
                     id="cap-style-standard"
@@ -208,7 +242,7 @@
                     value="standard"
                     checked
                   />
-                  <span>Standard Pyramid Cap</span>
+                  <span>Pyramid Cap</span>
                 </label>
                 <label class="seg-option">
                   <input
@@ -217,7 +251,16 @@
                     name="postCapStyle"
                     value="ball-finial"
                   />
-                  <span>Pyramid + Ball Finial</span>
+                  <span>Ball Finial</span>
+                </label>
+                <label class="seg-option">
+                  <input
+                    id="cap-style-artichoke"
+                    type="radio"
+                    name="postCapStyle"
+                    value="artichoke-finial"
+                  />
+                  <span>Artichoke</span>
                 </label>
               </div>
             </div>

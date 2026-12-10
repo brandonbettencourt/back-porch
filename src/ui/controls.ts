@@ -7,6 +7,7 @@ import {
   type CodeComplianceMetrics,
   type OvalOrientation,
   type PostCapStyle,
+  type ProudPostHeight,
   type RailingConfig,
 } from '../types';
 
@@ -24,6 +25,7 @@ function configsEqual(a: RailingConfig, b: RailingConfig): boolean {
   return (
     a.railingStyle === b.railingStyle &&
     a.postCapStyle === b.postCapStyle &&
+    a.proudPostHeight === b.proudPostHeight &&
     a.postOrientation === b.postOrientation &&
     a.stairNewelTreatment === b.stairNewelTreatment &&
     a.capWidth === b.capWidth &&
@@ -55,6 +57,7 @@ export function initControls(
   // DOM references
   const presetExistingBtn = document.getElementById('preset-existing') as HTMLButtonElement;
   const presetUpgradeBtn = document.getElementById('preset-upgrade') as HTMLButtonElement;
+  const proudPostHeightGroup = document.getElementById('proud-post-height-group') as HTMLDivElement;
   const postCapStyleGroup = document.getElementById('post-cap-style-group') as HTMLDivElement;
   const option2Group = document.getElementById('option2-controls') as HTMLFieldSetElement;
   const capWidthSlider = document.getElementById('cap-width-slider') as HTMLInputElement;
@@ -106,6 +109,7 @@ export function initControls(
 
     const hasProudPosts =
       state.railingStyle === 'proud-posts' || state.stairNewelTreatment === 'proud-step-down';
+    proudPostHeightGroup.classList.toggle('is-disabled', !hasProudPosts);
     postCapStyleGroup.classList.toggle('is-disabled', !hasProudPosts);
 
     const isOval = state.balusterProfile === 'oval-2x3';
@@ -124,6 +128,7 @@ export function initControls(
 
   const syncAllInputsFromState = () => {
     setRadioValue('railingMode', getRailingMode());
+    setRadioValue('proudPostHeight', String(state.proudPostHeight));
     setRadioValue('postCapStyle', state.postCapStyle);
     setRadioValue('ovalOrientation', state.ovalOrientation);
     setRadioValue('bottomRailProfile', state.bottomRailProfile);
@@ -173,6 +178,9 @@ export function initControls(
       state.railingStyle = 'continuous-cap';
       state.stairNewelTreatment = 'continuous-return';
     }
+  });
+  wireRadioGroup<string>('proudPostHeight', (v) => {
+    state.proudPostHeight = parseFloat(v) as ProudPostHeight;
   });
   wireRadioGroup<PostCapStyle>('postCapStyle', (v) => {
     state.postCapStyle = v;

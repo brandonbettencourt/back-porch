@@ -612,6 +612,10 @@ body {
   border-radius: var(--radius-sm);
 }
 
+.segmented-control-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .seg-option {
   position: relative;
   display: flex;
