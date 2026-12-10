@@ -222,6 +222,85 @@ body {
   color: var(--pass-green);
 }
 
+.metric-warning {
+  color: #b83a10 !important;
+}
+
+/* In-place 3D-projected corner warning callout pin */
+.corner-warning-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 15;
+  transform: translate(-50%, calc(-100% - 14px));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px 7px 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  border-radius: 10px;
+  background: rgba(184, 58, 16, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fffaf5;
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(96, 26, 4, 0.34), 0 2px 6px rgba(24, 16, 12, 0.2);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.corner-warning-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: rgba(184, 58, 16, 0.94);
+  border-right: 1.5px solid rgba(255, 255, 255, 0.42);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.42);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.corner-warning-pin:hover {
+  background: rgba(154, 44, 9, 0.98);
+  box-shadow: 0 10px 26px rgba(96, 26, 4, 0.42), 0 2px 8px rgba(24, 16, 12, 0.25);
+}
+
+.corner-warning-pin:focus-visible {
+  outline: 2.5px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.pin-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.32);
+  flex-shrink: 0;
+}
+
+.pin-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.22;
+}
+
+.pin-copy strong {
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+.pin-copy span {
+  font-size: 0.65rem;
+  opacity: 0.9;
+}
+
 /* ==========================================================================
    Bottom Camera Preset Bar (centered in open viewport space to avoid panel overlap)
    ========================================================================== */

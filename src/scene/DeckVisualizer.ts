@@ -31,6 +31,14 @@ interface CameraAnimation {
   duration: number;
 }
 
+export interface CornerWarningPinState {
+  visible: boolean;
+  x: number;
+  y: number;
+  overhang: number;
+  zoomedIn: boolean;
+}
+
 export class DeckVisualizer {
   private container: HTMLElement;
   private renderer: THREE.WebGLRenderer;
@@ -46,9 +54,14 @@ export class DeckVisualizer {
   private isLoopActive = false;
   private prevCamPos = new THREE.Vector3();
   private prevTarget = new THREE.Vector3();
+  private cornerAnchors: Array<{ id: string; pos: THREE.Vector3; stairCorner: boolean }> = [];
+  private activeHasContinuousStairs = false;
+  private projectedPin = new THREE.Vector3();
+  private cornerExposedOverhang = 0;
   private resizeObserver: ResizeObserver;
   private onMetricsChange?: (metrics: CodeComplianceMetrics) => void;
   private onPresetChange?: (preset: CameraPresetId | null) => void;
+  private onCornerPinUpdate?: (pin: CornerWarningPinState) => void;
 
   constructor(
     container: HTMLElement,
@@ -56,11 +69,13 @@ export class DeckVisualizer {
     callbacks?: {
       onMetricsChange?: (metrics: CodeComplianceMetrics) => void;
       onPresetChange?: (preset: CameraPresetId | null) => void;
+      onCornerPinUpdate?: (pin: CornerWarningPinState) => void;
     }
   ) {
     this.container = container;
     this.onMetricsChange = callbacks?.onMetricsChange;
     this.onPresetChange = callbacks?.onPresetChange;
+    this.onCornerPinUpdate = callbacks?.onCornerPinUpdate;
 
     // 1. Renderer setup with high-quality daylight tone mapping & on-demand PCF soft shadows
     this.renderer = new THREE.WebGLRenderer({
@@ -124,9 +139,21 @@ export class DeckVisualizer {
     this.scene.add(staticEnv);
 
     // 6. Camera Presets tuned to the exact 5-sided half-octagon & bay house coordinates
+    const p1 = this.layout.postVertices[1];
+    const p2 = this.layout.postVertices[2];
+    const p3 = this.layout.postVertices[3];
     const p4 = this.layout.postVertices[4]; // Right side 135-degree horizontal corner vertex
     const deckY = DECK_CONSTANTS.DECK_Y; // 21.6"
     const railTopY = deckY + DECK_CONSTANTS.RAIL_HEIGHT; // 57.6"
+    const half = DECK_CONSTANTS.POST_SIZE / 2;
+
+    // Candidate 45-degree exposed post corners (prioritized by best unoccluded screen visibility)
+    this.cornerAnchors = [
+      { id: 'corner-4', pos: new THREE.Vector3(p4.x + half, railTopY + 0.4, p4.z + half), stairCorner: false },
+      { id: 'corner-3', pos: new THREE.Vector3(p3.x - half, railTopY + 0.4, p3.z - half), stairCorner: true },
+      { id: 'corner-1', pos: new THREE.Vector3(p1.x - half, railTopY + 0.4, p1.z + half), stairCorner: false },
+      { id: 'corner-2', pos: new THREE.Vector3(p2.x + half, railTopY + 0.4, p2.z - half), stairCorner: true },
+    ];
 
     this.cameraPresets = {
       yard: {
@@ -260,6 +287,10 @@ export class DeckVisualizer {
 
     const result = buildRailingSystem(this.layout, config, this.materials);
     this.railingResult = result;
+    this.cornerExposedOverhang = result.metrics.cornerExposedOverhang;
+    this.activeHasContinuousStairs =
+      config.railingStyle === 'continuous-cap' &&
+      config.stairNewelTreatment === 'continuous-return';
     this.scene.add(result.group);
     this.renderer.shadowMap.needsUpdate = true;
     this.onMetricsChange?.(result.metrics);
@@ -298,6 +329,65 @@ export class DeckVisualizer {
       this.isLoopActive = true;
       this.rafId = requestAnimationFrame(this.tick);
     }
+  }
+
+  private updateCornerPinProjection(): void {
+    if (!this.onCornerPinUpdate) return;
+    if (this.cornerExposedOverhang <= 0) {
+      this.onCornerPinUpdate({ visible: false, x: 0, y: 0, overhang: 0, zoomedIn: false });
+      return;
+    }
+
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    const panelEl = document.getElementById('config-panel');
+    const panelExpanded = panelEl ? !panelEl.classList.contains('is-collapsed') : true;
+    const rightPanelLeft = panelExpanded && width > 780 ? width - 360 : width - 16;
+    const leftHudRight = width > 780 ? 370 : 16;
+
+    // Evaluate all currently exposed corners and pick the best unoccluded one in the open viewport
+    let chosen: { x: number; y: number; dist: number; clear: boolean; score: number } | null = null;
+
+    for (const anchor of this.cornerAnchors) {
+      if (anchor.stairCorner && !this.activeHasContinuousStairs) continue;
+
+      this.projectedPin.copy(anchor.pos).project(this.camera);
+      if (this.projectedPin.z < -1 || this.projectedPin.z > 1) continue;
+
+      const sx = (this.projectedPin.x * 0.5 + 0.5) * width;
+      const sy = (-this.projectedPin.y * 0.5 + 0.5) * height;
+      if (sx < 24 || sx > width - 24 || sy < 60 || sy > height - 70) continue;
+
+      const dist = this.camera.position.distanceTo(anchor.pos);
+      const pinHalfW = 128;
+      const clearRight = sx + pinHalfW <= rightPanelLeft;
+      const clearLeft = sy > 485 || sx - pinHalfW >= leftHudRight;
+      const clear = clearRight && clearLeft;
+
+      // Strongly prefer fully unoccluded corners; among those prefer closest to camera (e.g. P4 when zoomed in, P3 in Yard view)
+      const inOpenBand = sx >= leftHudRight && sx <= rightPanelLeft;
+      const score = (clear ? 10000 : inOpenBand ? 5000 : 0) - dist;
+
+      if (!chosen || score > chosen.score) {
+        chosen = { x: sx, y: sy, dist, clear, score };
+      }
+    }
+
+    if (!chosen) {
+      this.onCornerPinUpdate({ visible: false, x: 0, y: 0, overhang: 0, zoomedIn: false });
+      return;
+    }
+
+    // Ensure the pin never slides behind the right configurator panel even on narrow viewports
+    const safeX = Math.min(chosen.x, Math.max(150, rightPanelLeft - 132));
+
+    this.onCornerPinUpdate({
+      visible: true,
+      x: safeX,
+      y: chosen.y,
+      overhang: this.cornerExposedOverhang,
+      zoomedIn: chosen.dist < 58,
+    });
   }
 
   private tick = (): void => {
@@ -348,6 +438,7 @@ export class DeckVisualizer {
     }
 
     this.renderer.render(this.scene, this.camera);
+    this.updateCornerPinProjection();
 
     if (keepGoing) {
       this.requestRender();

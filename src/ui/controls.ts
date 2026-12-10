@@ -13,6 +13,8 @@ import {
   type RailingConfig,
 } from '../types';
 
+import type { CornerWarningPinState } from '../scene/DeckVisualizer';
+
 export interface ControlsCallbacks {
   onConfigChange: (config: RailingConfig) => void;
   onCameraPreset: (preset: CameraPresetId) => void;
@@ -21,6 +23,7 @@ export interface ControlsCallbacks {
 export interface ControlsController {
   updateMetrics: (metrics: CodeComplianceMetrics) => void;
   setActivePreset: (preset: CameraPresetId | null) => void;
+  updateCornerPin: (pin: CornerWarningPinState) => void;
 }
 
 function configsEqual(a: RailingConfig, b: RailingConfig): boolean {
@@ -253,6 +256,16 @@ export function initControls(
     });
   }
 
+  // In-place 3D corner warning callout pin
+  const cornerWarningPin = document.getElementById('corner-warning-pin') as HTMLButtonElement;
+  const cornerWarningTitle = document.getElementById('corner-warning-title') as HTMLElement;
+  const cornerWarningSub = document.getElementById('corner-warning-sub') as HTMLElement;
+
+  cornerWarningPin.addEventListener('click', () => {
+    setActivePreset('corner-miter');
+    callbacks.onCameraPreset('corner-miter');
+  });
+
   // Keyboard shortcuts 1-4 for quick camera preset comparisons
   const keyMap: Record<string, CameraPresetId> = {
     '1': 'yard',
@@ -282,11 +295,22 @@ export function initControls(
       hudOcSpacing.textContent = `${metrics.centerToCenter.toFixed(2)}" O.C. (${metrics.totalBalusters} total)`;
       hudMaxGap.textContent = `${metrics.overallMaxClearGap.toFixed(2)}" clear`;
       hudCapOverhang.textContent = metrics.capOverhangLabel;
+      hudCapOverhang.classList.toggle('metric-warning', metrics.cornerExposedOverhang > 0);
       hudSubRailReveal.textContent = metrics.subRailRevealLabel;
       hudBadge.textContent = metrics.compliant
         ? `≤ 3.875" PASS`
         : `EXCEEDS 3.875"`;
     },
     setActivePreset,
+    updateCornerPin(pin: CornerWarningPinState) {
+      cornerWarningPin.classList.toggle('is-hidden', !pin.visible);
+      if (!pin.visible) return;
+      cornerWarningPin.style.left = `${pin.x.toFixed(1)}px`;
+      cornerWarningPin.style.top = `${pin.y.toFixed(1)}px`;
+      cornerWarningTitle.textContent = `⚠ 45° post corner exposed (+${pin.overhang.toFixed(2)}")`;
+      cornerWarningSub.textContent = pin.zoomedIn
+        ? 'Needs ≥ 5.00" cap to cover 4.95" post diag.'
+        : 'Click to zoom in · Needs ≥ 5.00" cap';
+    },
   };
 }

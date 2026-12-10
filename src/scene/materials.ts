@@ -8,6 +8,7 @@ export interface MaterialLibrary {
   sapeleSkirt: THREE.MeshStandardMaterial;
   railingFinishes: Record<FinishOption, THREE.MeshStandardMaterial>;
   seamAccent: THREE.LineBasicMaterial;
+  cornerWarning: THREE.MeshStandardMaterial;
   lawn: THREE.MeshStandardMaterial;
   boxwoodLight: THREE.MeshStandardMaterial;
   boxwoodDark: THREE.MeshStandardMaterial;
@@ -573,6 +574,15 @@ export function createMaterialLibrary(): MaterialLibrary {
       color: new THREE.Color('#201914'),
       roughness: 0.95,
       metalness: 0.0,
+    }),
+    cornerWarning: new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#d9480f'),
+      emissive: new THREE.Color('#b83a10'),
+      emissiveIntensity: 0.28,
+      roughness: 0.36,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.9,
     }),
   };
 }

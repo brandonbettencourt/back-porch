@@ -528,8 +528,14 @@ export function computeComplianceMetrics(
     : `${alongRail.toFixed(3)}" dia.`;
 
   const postDiagMin = DECK_CONSTANTS.POST_SIZE * Math.SQRT2; // 4.95" diagonal of 3.5" square post
+  const cornerExposedOverhang =
+    config.railingStyle === 'continuous-cap' && config.capWidth < postDiagMin - 1e-3
+      ? (postDiagMin - config.capWidth) / 2
+      : 0;
   const cornerNote =
-    config.capWidth < postDiagMin ? ` · ⚠ 45° corner peeks out (<4.95")` : '';
+    cornerExposedOverhang > 0
+      ? ` · ⚠ 45° corner +${cornerExposedOverhang.toFixed(2)}" exposed`
+      : '';
   const capOverhangLabel =
     config.railingStyle === 'continuous-cap'
       ? `${capOverhangPerSide.toFixed(2)}" post · ${capOverhangSubRail.toFixed(2)}" sub-rail${cornerNote}`
@@ -553,6 +559,7 @@ export function computeComplianceMetrics(
     overallMaxClearGap: overallMaxGap,
     capOverhangPerSide,
     capOverhangLabel,
+    cornerExposedOverhang,
     subRailRevealLabel,
     totalBalusters,
     compliant: overallMaxGap <= DECK_CONSTANTS.MAX_CODE_GAP + 1e-4,

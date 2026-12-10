@@ -277,6 +277,53 @@ export function buildRailingSystem(
     }
   }
 
+  // 2b. Highlight any exposed 45° square post corner poking out past a < 4.95" continuous cap rail
+  const postDiagMin = POST_SIZE * Math.SQRT2; // 4.95"
+  if (isContinuousCap && config.capWidth < postDiagMin - 1e-3) {
+    const overhang = (postDiagMin - config.capWidth) / 2;
+    const leg = Math.min(POST_SIZE, overhang * Math.SQRT2 + 0.08);
+    const half = POST_SIZE / 2;
+    const pad = 0.045;
+    const wedgeH = 1.65;
+
+    const exposedCorners: Array<{ postId: string; sx: number; sz: number }> = [
+      { postId: 'corner-1', sx: -1, sz: 1 }, // Left outer bay corner
+      { postId: 'corner-4', sx: 1, sz: 1 }, // Right outer bay corner
+    ];
+    if (!proudStairPosts) {
+      exposedCorners.push(
+        { postId: 'corner-2', sx: 1, sz: -1 }, // Left stair elbow (inside corner)
+        { postId: 'corner-3', sx: -1, sz: -1 } // Right stair elbow (inside corner)
+      );
+    }
+
+    for (const c of exposedCorners) {
+      const p = postById.get(c.postId);
+      if (!p) continue;
+      const ax = c.sx * (half + pad);
+      const az = c.sz * (half + pad);
+      const bx = c.sx * (half + pad - leg);
+      const bz = az;
+      const cx2 = ax;
+      const cz2 = c.sz * (half + pad - leg);
+
+      // Map world (dx, dz) -> Shape (dx, -dz) so rotateX(-PI/2) maps extrude +Z -> world +Y
+      const shape = new THREE.Shape();
+      shape.moveTo(ax, -az);
+      shape.lineTo(bx, -bz);
+      shape.lineTo(cx2, -cz2);
+      shape.closePath();
+
+      const wGeo = trackGeo(
+        new THREE.ExtrudeGeometry(shape, { depth: wedgeH, bevelEnabled: false })
+      );
+      wGeo.rotateX(-Math.PI / 2);
+      const wMesh = new THREE.Mesh(wGeo, materials.cornerWarning);
+      wMesh.position.set(p.pos.x, capBottomY - wedgeH + 0.06, p.pos.z);
+      group.add(wMesh);
+    }
+  }
+
   // 3. Define the 4 horizontal perimeter railing spans (full front octagonal face P2->P3 is open stairs!)
   const MITER_22_5 = Math.PI / 8;
   const MITER_NEG_22_5 = -Math.PI / 8;

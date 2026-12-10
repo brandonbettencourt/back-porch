@@ -25,6 +25,20 @@
         aria-label="Interactive 3D architectural visualization of a 5-sided half-octagon Sapele deck and railing system"
       ></div>
 
+      <!-- In-place 3D-projected warning callout pin when a < 5.0" cap exposes a 45° square post corner -->
+      <button
+        id="corner-warning-pin"
+        type="button"
+        class="corner-warning-pin is-hidden"
+        aria-label="45-degree post corner exposed past top rail — click to zoom in and inspect"
+      >
+        <span class="pin-dot" aria-hidden="true"></span>
+        <span class="pin-copy">
+          <strong id="corner-warning-title">45° post corner exposed</strong>
+          <span id="corner-warning-sub">Click to zoom in · Needs ≥ 5.0&Prime; cap</span>
+        </span>
+      </button>
+
       <!-- Top-Left Architectural Header & Live IRC Code Compliance HUD -->
       <section class="hud-column" aria-label="Deck summary and IRC code compliance readout">
         <header class="brand-card">

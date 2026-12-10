@@ -26,4 +26,7 @@ visualizer = new DeckVisualizer(viewport, DEFAULT_CONFIG, {
   onPresetChange: (preset) => {
     controls.setActivePreset(preset);
   },
+  onCornerPinUpdate: (pin) => {
+    controls.updateCornerPin(pin);
+  },
 });

@@ -75,6 +75,7 @@ export interface CodeComplianceMetrics {
   overallMaxClearGap: number;
   capOverhangPerSide: number;
   capOverhangLabel: string;
+  cornerExposedOverhang: number;
   subRailRevealLabel: string;
   totalBalusters: number;
   compliant: boolean;
