@@ -840,11 +840,29 @@ input[type='range']::-moz-range-thumb {
 }
 
 .slider-ticks {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 1rem;
   font-size: 0.64rem;
   color: var(--ink-muted);
   margin-top: -2px;
+}
+
+.slider-ticks span {
+  position: absolute;
+  top: 0;
+  left: calc(0.575rem + var(--p) * (100% - 1.15rem));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.slider-ticks span.tick-start {
+  left: 0;
+  transform: none;
+}
+
+.slider-ticks span.tick-end {
+  left: 100%;
+  transform: translateX(-100%);
 }
 
 /* ==========================================================================
