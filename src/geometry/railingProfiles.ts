@@ -312,133 +312,179 @@ function addBallFinialParts(parts: THREE.BufferGeometry[], baseY: number): void 
   parts.push(new THREE.LatheGeometry(ballProfile, 28));
 }
 
+interface ArtichokeFinialSpec {
+  /** Exact widest diameter (inches) */
+  maxDiameter: number;
+  /** Exact total finial height from base bottom to apex tip (inches) */
+  totalHeight: number;
+  /** Exact round turned base diameter (inches) */
+  baseDiameter: number;
+}
+
+/** Exact Rockler / Bendix Artichoke Finial dimensions */
+const ARTICHOKE_SPECS: Record<'artichoke-1738' | 'artichoke-1739', ArtichokeFinialSpec> = {
+  'artichoke-1738': {
+    // Bendix #1738 (Small): 3-1/8" dia x 5-1/8" tall, 2-1/2" round base
+    maxDiameter: 3.125,
+    totalHeight: 5.125,
+    baseDiameter: 2.5,
+  },
+  'artichoke-1739': {
+    // Bendix #1739 (Large): 4-1/4" dia x 6-1/4" tall, 3-1/2" round base
+    maxDiameter: 4.25,
+    totalHeight: 6.25,
+    baseDiameter: 3.5,
+  },
+};
+
 /**
- * Appends a bold carved architectural artichoke finial (~3.35" dia, ~4.36" tall above `baseY`)
- * with turned pedestal collar, recessed core, and 6 staggered rings of overlapping bracts.
+ * Appends a dimension-accurate Bendix / Rockler carved artichoke finial (#1738 or #1739)
+ * seated flush at `baseY` and rising to `baseY + spec.totalHeight`:
+ * - Turned round molded base matching exact baseDiameter (2-1/2" for 1738, 3-1/2" for 1739)
+ * - Concave pedestal neck + astragal bead collar
+ * - Recessed ovoid core + 6 staggered rings of carved acanthus & artichoke bracts reaching exact maxDiameter
  */
-function addArtichokeFinialParts(parts: THREE.BufferGeometry[], baseY: number): void {
-  const dy = baseY - 1.66;
+function addArtichokeFinialParts(
+  parts: THREE.BufferGeometry[],
+  baseY: number,
+  variant: 'artichoke-1738' | 'artichoke-1739'
+): void {
+  const spec = ARTICHOKE_SPECS[variant];
+  const maxR = spec.maxDiameter / 2;
+  const baseR = spec.baseDiameter / 2;
+  const H = spec.totalHeight;
+  const y = (frac: number) => baseY + frac * H;
+
+  // 1. Turned circular base, neck cove, astragal bead collar, and recessed ovoid inner core
   const coreProfile = [
-    new THREE.Vector2(0.01, 1.66 + dy),
-    new THREE.Vector2(1.02, 1.66 + dy),
-    new THREE.Vector2(1.06, 1.82 + dy), // turned base plinth
-    new THREE.Vector2(0.86, 1.96 + dy),
-    new THREE.Vector2(0.72, 2.10 + dy), // graceful concave neck cove
-    new THREE.Vector2(0.84, 2.24 + dy),
-    new THREE.Vector2(1.08, 2.34 + dy), // bold astragal bead collar
-    new THREE.Vector2(1.10, 2.44 + dy),
-    new THREE.Vector2(0.86, 2.54 + dy), // deep calyx shadow groove
-    // Recessed inner ovoid core so every overlapping bract stands proudly in relief
-    new THREE.Vector2(1.04, 2.90 + dy),
-    new THREE.Vector2(1.14, 3.40 + dy),
-    new THREE.Vector2(1.08, 3.95 + dy),
-    new THREE.Vector2(0.88, 4.52 + dy),
-    new THREE.Vector2(0.58, 5.06 + dy),
-    new THREE.Vector2(0.28, 5.56 + dy),
-    new THREE.Vector2(0.10, 5.88 + dy),
-    new THREE.Vector2(0.01, 6.02 + dy), // pointed carved central bud apex
+    new THREE.Vector2(0.01, y(0.0)),
+    new THREE.Vector2(baseR, y(0.0)), // exact round base bottom
+    new THREE.Vector2(baseR, y(0.045)), // lower base band
+    new THREE.Vector2(baseR * 0.96, y(0.068)),
+    new THREE.Vector2(baseR * 0.84, y(0.095)), // ogee step
+    new THREE.Vector2(baseR * 0.65, y(0.135)), // graceful concave neck cove
+    new THREE.Vector2(baseR * 0.68, y(0.165)),
+    new THREE.Vector2(baseR * 0.86, y(0.192)), // astragal bead collar
+    new THREE.Vector2(baseR * 0.87, y(0.215)),
+    new THREE.Vector2(baseR * 0.72, y(0.238)), // deep calyx shadow groove
+    // Recessed inner ovoid core so every overlapping bract stands boldly in relief
+    new THREE.Vector2(maxR * 0.64, y(0.32)),
+    new THREE.Vector2(maxR * 0.72, y(0.45)),
+    new THREE.Vector2(maxR * 0.68, y(0.58)),
+    new THREE.Vector2(maxR * 0.54, y(0.71)),
+    new THREE.Vector2(maxR * 0.36, y(0.83)),
+    new THREE.Vector2(maxR * 0.17, y(0.93)),
+    new THREE.Vector2(maxR * 0.06, y(0.98)),
+    new THREE.Vector2(0.01, y(1.0)), // exact top height H
   ];
   parts.push(new THREE.LatheGeometry(coreProfile, 32));
 
+  // 2. Six staggered tiers of chunky carved acanthus calyx & artichoke bracts scaled cleanly to (maxR, H)
   const tiers: Array<{
     count: number;
     phase: number;
-    baseY: number;
-    baseR: number;
-    width: number;
-    height: number;
-    thickness: number;
+    baseYFrac: number;
+    baseRFrac: number;
+    widthFrac: number;
+    heightFrac: number;
+    thickFrac: number;
     tiltX: number;
-    bellyBulge: number;
-    tipFlare: number;
+    bellyFrac: number;
+    flareFrac: number;
   }> = [
     {
+      // Tier 1: Lower acanthus calyx leaves cupping up from the astragal collar
       count: 8,
       phase: 0,
-      baseY: 2.44 + dy,
-      baseR: 0.88,
-      width: 1.06,
-      height: 1.16,
-      thickness: 0.30,
+      baseYFrac: 0.215,
+      baseRFrac: 0.56,
+      widthFrac: 0.65,
+      heightFrac: 0.26,
+      thickFrac: 0.18,
       tiltX: 0.24,
-      bellyBulge: 0.20,
-      tipFlare: 0.18,
+      bellyFrac: 0.12,
+      flareFrac: 0.11,
     },
     {
+      // Tier 2: Full lower-mid belly bracts establishing exact maxDiameter
       count: 8,
       phase: Math.PI / 8,
-      baseY: 2.86 + dy,
-      baseR: 1.08,
-      width: 1.20,
-      height: 1.32,
-      thickness: 0.34,
+      baseYFrac: 0.305,
+      baseRFrac: 0.68,
+      widthFrac: 0.73,
+      heightFrac: 0.295,
+      thickFrac: 0.20,
       tiltX: 0.14,
-      bellyBulge: 0.26,
-      tipFlare: 0.22,
+      bellyFrac: 0.15,
+      flareFrac: 0.13,
     },
     {
+      // Tier 3: Mid-upper belly bracts overlapping Tier 2
       count: 8,
       phase: 0,
-      baseY: 3.42 + dy,
-      baseR: 1.14,
-      width: 1.12,
-      height: 1.28,
-      thickness: 0.32,
-      tiltX: -0.08,
-      bellyBulge: 0.24,
-      tipFlare: 0.22,
+      baseYFrac: 0.43,
+      baseRFrac: 0.71,
+      widthFrac: 0.69,
+      heightFrac: 0.285,
+      thickFrac: 0.19,
+      tiltX: -0.07,
+      bellyFrac: 0.14,
+      flareFrac: 0.13,
     },
     {
+      // Tier 4: Upper shoulder bracts curving smoothly inward
       count: 8,
       phase: Math.PI / 8,
-      baseY: 3.98 + dy,
-      baseR: 1.04,
-      width: 0.96,
-      height: 1.16,
-      thickness: 0.28,
-      tiltX: -0.24,
-      bellyBulge: 0.20,
-      tipFlare: 0.19,
+      baseYFrac: 0.56,
+      baseRFrac: 0.64,
+      widthFrac: 0.59,
+      heightFrac: 0.255,
+      thickFrac: 0.17,
+      tiltX: -0.23,
+      bellyFrac: 0.12,
+      flareFrac: 0.11,
     },
     {
+      // Tier 5: Crown bracts framing the upper bud
       count: 6,
       phase: 0,
-      baseY: 4.54 + dy,
-      baseR: 0.82,
-      width: 0.78,
-      height: 1.00,
-      thickness: 0.24,
-      tiltX: -0.34,
-      bellyBulge: 0.16,
-      tipFlare: 0.14,
+      baseYFrac: 0.685,
+      baseRFrac: 0.50,
+      widthFrac: 0.48,
+      heightFrac: 0.22,
+      thickFrac: 0.14,
+      tiltX: -0.33,
+      bellyFrac: 0.095,
+      flareFrac: 0.085,
     },
     {
+      // Tier 6: Tight apex bud leaves cupping the pointed central crown
       count: 5,
       phase: Math.PI / 5,
-      baseY: 5.04 + dy,
-      baseR: 0.52,
-      width: 0.54,
-      height: 0.82,
-      thickness: 0.18,
-      tiltX: -0.38,
-      bellyBulge: 0.10,
-      tipFlare: 0.08,
+      baseYFrac: 0.795,
+      baseRFrac: 0.32,
+      widthFrac: 0.33,
+      heightFrac: 0.18,
+      thickFrac: 0.11,
+      tiltX: -0.37,
+      bellyFrac: 0.06,
+      flareFrac: 0.045,
     },
   ];
 
   for (const tier of tiers) {
     const basePetal = createArtichokePetalGeometry(
-      tier.width,
-      tier.height,
-      tier.thickness,
-      tier.bellyBulge,
-      tier.tipFlare
+      maxR * tier.widthFrac,
+      H * tier.heightFrac,
+      maxR * tier.thickFrac,
+      maxR * tier.bellyFrac,
+      maxR * tier.flareFrac
     );
     for (let i = 0; i < tier.count; i++) {
       const theta = tier.phase + (i / tier.count) * Math.PI * 2;
       const petal = basePetal.clone();
       petal.rotateX(tier.tiltX);
-      petal.translate(0, tier.baseY, tier.baseR);
+      petal.translate(0, y(tier.baseYFrac), maxR * tier.baseRFrac);
       petal.rotateY(theta);
       parts.push(petal);
     }
@@ -451,7 +497,8 @@ function addArtichokeFinialParts(parts: THREE.BufferGeometry[], baseY: number): 
  * post shaft (`postWidth` = 3.5" bare 4x4 or 5.5" boxed sleeve newel):
  * - `standard`: Classic low-profile overhanging pyramid post cap (no tall finial)
  * - `ball-finial`: Multi-tiered architectural pyramid cap topped with a turned colonial ball finial
- * - `artichoke-finial`: Classic carved architectural artichoke finial (larger/fuller than the ball)
+ * - `artichoke-1738`: Bendix/Rockler #1738 Small Artichoke (3-1/8" dia x 5-1/8" H, 2-1/2" base)
+ * - `artichoke-1739`: Bendix/Rockler #1739 Large Artichoke (4-1/4" dia x 6-1/4" H, 3-1/2" base)
  */
 export function createPostCapGeometry(
   capStyle: PostCapStyle = 'standard',
@@ -461,17 +508,14 @@ export function createPostCapGeometry(
   const parts: THREE.BufferGeometry[] = [];
 
   if (capStyle === 'standard') {
-    // 1. Clean skirt collar hugging the post top
     const skirt = new THREE.BoxGeometry(postW + 0.5, 0.45, postW + 0.5);
     skirt.translate(0, -0.12, 0);
     parts.push(skirt);
 
-    // 2. Classic overhanging flat-fascia cap ledge
     const ledge = new THREE.BoxGeometry(postW + 1.05, 0.48, postW + 1.05);
     ledge.translate(0, 0.34, 0);
     parts.push(ledge);
 
-    // 3. Low-profile water-shedding 4-sided pyramid bevel top
     const pyrH = postW > 4.5 ? 0.85 : 0.62;
     const pyrBaseR = ((postW + 1.02) / 2) * Math.SQRT2;
     const pyrTopR = (0.38 / 2) * Math.SQRT2;
@@ -502,61 +546,77 @@ export function createPostCapGeometry(
 
     addBallFinialParts(parts, 0.825 + pyrH - 0.02);
   } else {
-    // `artichoke-finial`: Bold carved architectural artichoke finial
+    // Bendix/Rockler #1738 (2.5" base) or #1739 (3.5" base) Artichoke Finial on flat-topped pedestal cap
+    const spec = ARTICHOKE_SPECS[capStyle];
+    const minTopPad = spec.baseDiameter + 0.25; // clean margin outside round base
+    const plinthW = Math.max(postW + 1.2, minTopPad + 0.85);
+    const stepW = Math.max(postW + 0.78, minTopPad + 0.42);
+
     const skirt = new THREE.BoxGeometry(postW + 0.55, 0.55, postW + 0.55);
     skirt.translate(0, -0.15, 0);
     parts.push(skirt);
 
-    const plinth = new THREE.BoxGeometry(postW + 1.20, 0.46, postW + 1.20);
+    const plinth = new THREE.BoxGeometry(plinthW, 0.46, plinthW);
     plinth.translate(0, 0.35, 0);
     parts.push(plinth);
 
-    const step = new THREE.BoxGeometry(postW + 0.78, 0.24, postW + 0.78);
+    const step = new THREE.BoxGeometry(stepW, 0.24, stepW);
     step.translate(0, 0.70, 0);
     parts.push(step);
 
-    const pyrH = postW > 4.5 ? 1.10 : 0.88;
-    const pyrBaseRadius = ((postW + 0.68) / 2) * Math.SQRT2;
-    const pyrTopRadius = (2.06 / 2) * Math.SQRT2;
-    const pyramid = new THREE.CylinderGeometry(pyrTopRadius, pyrBaseRadius, pyrH, 4, 1);
+    // Crisp beveled hip rising to a flat square pad sized cleanly for the 2.5" or 3.5" round base
+    const pyrBaseW = stepW - 0.1;
+    const pyrTopW = Math.min(pyrBaseW - 0.24, Math.max(minTopPad, postW > 4.5 ? minTopPad + 0.35 : minTopPad));
+    const pyrH = Math.max(0.42, (pyrBaseW - pyrTopW) * 0.42);
+    const pyramid = new THREE.CylinderGeometry(
+      (pyrTopW / 2) * Math.SQRT2,
+      (pyrBaseW / 2) * Math.SQRT2,
+      pyrH,
+      4,
+      1
+    );
     pyramid.rotateY(Math.PI / 4);
     pyramid.translate(0, 0.82 + pyrH / 2, 0);
     parts.push(pyramid);
 
-    addArtichokeFinialParts(parts, 0.82 + pyrH - 0.04);
+    addArtichokeFinialParts(parts, 0.82 + pyrH - 0.01, capStyle);
   }
 
   return mergeCapParts(parts);
 }
 
 /**
- * Builds a scribed square plinth block + turned Ball or carved Artichoke finial designed to sit
- * cleanly on top of the flat horizontal bottom stair return cap in Continuous Throughout mode.
- * Y = 0 aligns with the outer top edge of the cap rail (`yBotCap + CAP_EDGE_THICKNESS`); the base
- * extends 0.08" below Y = 0 so there is zero gap even when the 3-degree water-shedding crown is on.
+ * Builds a scribed square plinth block + turned Ball or Bendix/Rockler Artichoke (#1738 / #1739)
+ * finial designed to sit cleanly on top of the flat horizontal bottom stair return cap in
+ * Continuous Throughout mode.
+ * Y = 0 aligns with the outer top edge of the cap rail (`yBotCap + CAP_EDGE_THICKNESS`).
  */
 export function createRailMountedFinialGeometry(
-  finialStyle: 'ball-finial' | 'artichoke-finial',
+  finialStyle: 'ball-finial' | 'artichoke-1738' | 'artichoke-1739',
   capWidth: number,
   crowned: boolean
 ): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const crownRise = crowned ? (capWidth / 2) * Math.tan((3 * Math.PI) / 180) : 0;
 
-  // Square plinth pad sized cleanly inside the cap rail width (max 3.5" matching post below)
-  const plinthW = Math.max(2.9, Math.min(3.5, capWidth - 0.35));
+  const requiredBaseDia =
+    finialStyle === 'ball-finial' ? 1.52 : ARTICHOKE_SPECS[finialStyle].baseDiameter;
+
+  // Square plinth pad sized cleanly to cradle the finial's exact round base (with reveal inside cap rail)
+  const desiredPadW = requiredBaseDia + 0.45;
+  const plinthW = Math.max(requiredBaseDia + 0.16, Math.min(desiredPadW, capWidth - 0.25));
   const plinthTopY = crownRise + 0.34;
   const plinthH = plinthTopY + 0.08;
   const plinth = new THREE.BoxGeometry(plinthW, plinthH, plinthW);
   plinth.translate(0, -0.08 + plinthH / 2, 0);
   parts.push(plinth);
 
-  // Subtle beveled upper transition fillet cradling the finial's turned pedestal
-  const topPadW = finialStyle === 'artichoke-finial' ? 2.25 : 1.70;
-  const bevelH = 0.28;
+  // Crisp beveled upper transition fillet matching the finial's exact round base diameter
+  const topPadW = Math.min(plinthW - 0.08, requiredBaseDia + 0.12);
+  const bevelH = 0.24;
   const bevel = new THREE.CylinderGeometry(
     (topPadW / 2) * Math.SQRT2,
-    ((plinthW - 0.14) / 2) * Math.SQRT2,
+    ((plinthW - 0.06) / 2) * Math.SQRT2,
     bevelH,
     4,
     1
@@ -565,11 +625,11 @@ export function createRailMountedFinialGeometry(
   bevel.translate(0, plinthTopY + bevelH / 2, 0);
   parts.push(bevel);
 
-  const finialBaseY = plinthTopY + bevelH - 0.02;
+  const finialBaseY = plinthTopY + bevelH - 0.01;
   if (finialStyle === 'ball-finial') {
     addBallFinialParts(parts, finialBaseY);
   } else {
-    addArtichokeFinialParts(parts, finialBaseY);
+    addArtichokeFinialParts(parts, finialBaseY, finialStyle);
   }
 
   return mergeCapParts(parts);

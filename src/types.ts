@@ -1,8 +1,8 @@
 export type RailingStyle = 'proud-posts' | 'continuous-cap';
-export type PostCapStyle = 'standard' | 'ball-finial' | 'artichoke-finial';
+export type PostCapStyle = 'standard' | 'ball-finial' | 'artichoke-1738' | 'artichoke-1739';
 export type ProudPostHeight = 1.5 | 3.0 | 5.0;
 export type ProudPostSize = 3.5 | 5.5;
-export type ContinuousBottomFinial = 'none' | 'ball-finial' | 'artichoke-finial';
+export type ContinuousBottomFinial = 'none' | 'ball-finial' | 'artichoke-1738' | 'artichoke-1739';
 export type PostOrientation = 'bisected' | 'square';
 export type StairNewelTreatment = 'proud-step-down' | 'continuous-return';
 export type BalusterProfileId =
